@@ -1,0 +1,173 @@
+.game {
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+  color: #f0e1c8;
+  background: #171b29;
+  font-family: var(--body), monospace;
+  text-shadow: none;
+}
+.cabinet {
+  display: grid;
+  grid-template-columns: minmax(0, 176px) minmax(0, 134px);
+  gap: clamp(12px, 4cqw, 32px);
+  justify-content: center;
+  align-items: start;
+  padding: 14px 9px 8px;
+}
+.field {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1 / 2;
+  background: #10131e;
+  border: 1px solid #786954;
+  box-shadow: 3px 3px 0 #0d1019;
+}
+.field:focus-visible,
+.game button:focus-visible {
+  outline: 2px solid #f4c87c;
+  outline-offset: 2px;
+}
+.field > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px;
+  text-align: center;
+  background: #12152275;
+}
+.overlay strong {
+  font:
+    400 clamp(29px, 7cqw, 42px) / 1 var(--display),
+    monospace;
+  color: #edc88d;
+}
+.overlay span,
+.hint {
+  color: #d0c3b6;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.game button {
+  border: 1px solid #8d7d6b;
+  color: #f4e7d1;
+  background: #2a2c3a;
+  touch-action: manipulation;
+  font-family: inherit;
+  text-shadow: none;
+}
+.game button:hover:enabled {
+  background: #4c3b39;
+}
+.game button:active:enabled {
+  transform: translateY(1px);
+}
+.overlay button,
+.restart {
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.overlay button {
+  margin-top: 4px;
+  background: #e2b57b;
+  border-color: #f4d8a8;
+  color: #1b1922;
+}
+.overlay button:hover:enabled {
+  background: #f3d398;
+}
+.panel {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+.stats {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+}
+.stats dt,
+.next > span {
+  display: block;
+  color: #cbb8a8;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.stats dd {
+  margin: 2px 0 0;
+  color: #f2ca8c;
+  font:
+    400 31px/0.9 var(--display),
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+.next svg {
+  display: block;
+  width: 67px;
+  height: 39px;
+  margin-top: 5px;
+  background: #10131e;
+  border: 1px solid #635b57;
+}
+.controls {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.controls button {
+  min-height: 34px;
+  font:
+    500 21px/1 var(--body),
+    monospace;
+}
+.controls button:last-child {
+  grid-column: span 2;
+  font-size: 13px;
+}
+.controls button:disabled {
+  opacity: 0.47;
+}
+.hint {
+  text-align: center;
+  margin: 0;
+  padding: 4px 8px 10px;
+}
+@container (max-width: 370px) {
+  .cabinet {
+    grid-template-columns: minmax(0, 1fr) 86px;
+    gap: 10px;
+  }
+  .field {
+    width: 100%;
+    max-width: 163px;
+    justify-self: end;
+  }
+  .panel {
+    gap: 8px;
+  }
+  .stats {
+    gap: 5px;
+  }
+  .stats dd {
+    font-size: 25px;
+  }
+}
+@media (pointer: coarse) {
+  .controls button,
+  .restart,
+  .overlay button {
+    min-height: 44px;
+  }
+}

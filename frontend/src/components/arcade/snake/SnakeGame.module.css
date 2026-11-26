@@ -1,0 +1,109 @@
+.game {
+  width: min(100%, 430px);
+  margin-inline: auto;
+  color: #ffe4b8;
+  text-shadow: none;
+}
+
+.hud,
+.footer,
+.pad {
+  display: flex;
+  align-items: center;
+}
+
+.hud {
+  min-height: 38px;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.score {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.score strong {
+  margin-left: 5px;
+  font: 27px/1 var(--display);
+  vertical-align: middle;
+}
+
+.start,
+.pad button {
+  border: 1px solid #af8b61;
+  background: #2a2630;
+  color: #ffe2a9;
+  touch-action: manipulation;
+}
+
+.start {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.game :focus-visible {
+  outline-color: #f9c47c;
+}
+
+.board {
+  position: relative;
+  border: 2px solid #a17f5e;
+  background: #151926;
+  box-shadow: inset 0 0 20px #080b16;
+}
+
+.board svg {
+  display: block;
+  width: 100%;
+}
+
+.message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #c29868;
+  padding: 5px 14px;
+  white-space: nowrap;
+  background: #201e28;
+  font: 32px/1 var(--display);
+}
+
+.footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 9px;
+  padding-top: 8px;
+  font-size: 11px;
+}
+
+.pad {
+  gap: 4px;
+}
+
+.pad button {
+  width: 36px;
+  height: 32px;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.pad button:disabled {
+  opacity: 0.55;
+}
+.pad button:active:enabled,
+.start:active {
+  background: #604537;
+}
+
+@media (pointer: coarse) {
+  .pad button {
+    width: 44px;
+    height: 44px;
+  }
+  .start {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,109 @@
+.game {
+  width: 100%;
+  min-width: 0;
+  border: 2px solid #b68468;
+  background: #181a2a;
+  color: #ffebc9;
+  text-shadow: none;
+  scroll-margin-block: 10px;
+}
+
+.game:focus {
+  outline: 0;
+}
+
+.scene {
+  position: relative;
+  background: #171929;
+  overflow: hidden;
+}
+
+.scene canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.counter {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 6px;
+  background: #161829;
+  color: #f8d9a4;
+  font: 500 11px/1.5 var(--body);
+  text-transform: uppercase;
+}
+
+.counter b {
+  color: #fff3d6;
+  font-size: 14px;
+}
+
+.console {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 10px;
+  border-top: 1px solid #966755;
+}
+
+.readout {
+  display: grid;
+  gap: 1px;
+}
+
+.readout strong {
+  color: #ffda9c;
+  font: 400 23px/1 var(--display);
+}
+
+.readout span {
+  font: 400 12px/1.35 var(--body);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.controls button {
+  min-width: 43px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid #d8af8c;
+  border-bottom-width: 3px;
+  background: #342a3b;
+  color: #ffebc9;
+  font: 500 19px/1 var(--body);
+  touch-action: manipulation;
+}
+
+.controls .start {
+  background: #f1b872;
+  color: #201c28;
+  font: 700 13px/1.2 var(--body);
+}
+
+.controls button:disabled {
+  color: #97868b;
+  border-color: #70606a;
+  background: #292433;
+}
+
+.controls button:enabled:hover {
+  background: #69444a;
+  color: #fff0cd;
+}
+
+.controls button:focus-visible {
+  outline: 2px solid #ffe6ac;
+  outline-offset: 2px;
+}

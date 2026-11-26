@@ -1,0 +1,97 @@
+.arcade-library,
+.arcade-player {
+  padding: 20px 24px 26px;
+}
+.arcade-library h1,
+.arcade-player h1 {
+  margin: 0;
+  font: 400 60px/0.98 var(--display);
+  color: #ffe8c5;
+}
+.game-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 28px;
+}
+.game-tile {
+  min-width: 0;
+}
+.game-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  border: 2px solid #69543b;
+  background: #191921;
+}
+.game-tile h2 {
+  font: 400 38px/1 var(--display);
+  margin: 10px 0 4px;
+}
+.game-tile p {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.game-tile:is(:focus-visible, :hover) img {
+  border-color: var(--ink);
+}
+.player-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.player-heading h1 {
+  font-size: 42px;
+}
+.player-heading nav {
+  display: flex;
+  gap: 14px;
+  font-size: 14px;
+}
+.player-heading nav a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 810px) {
+  .app-window:has(.arcade-player):not(.maximized) {
+    inset: 26px 42px 78px 190px;
+  }
+}
+@media (max-width: 809px) {
+  .arcade-library,
+  .arcade-player {
+    padding: 12px;
+  }
+  .game-shelf {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .game-tile {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+    column-gap: 12px;
+    align-content: center;
+  }
+  .game-tile img {
+    grid-row: span 2;
+    align-self: center;
+  }
+  .game-tile h2 {
+    font-size: 32px;
+    margin: 0;
+  }
+  .game-tile p {
+    font-size: 13px;
+  }
+  .player-heading {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .player-heading h1 {
+    font-size: 35px;
+  }
+}

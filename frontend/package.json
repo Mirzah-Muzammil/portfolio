@@ -1,0 +1,29 @@
+{
+  "name": "tv-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "lint": "eslint src tests",
+    "typecheck": "tsc --noEmit",
+    "check:architecture": "node --test tests/architecture.test.mjs",
+    "test": "playwright test",
+    "preview": "serve out --listen tcp://127.0.0.1:4187 --no-clipboard --no-port-switching --config ../serve.json"
+  },
+  "dependencies": {
+    "next": "16.2.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.4",
+    "serve": "^14.2.4",
+    "typescript": "^5"
+  }
+}

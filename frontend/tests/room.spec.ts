@@ -1,0 +1,81 @@
+import { test, expect } from "@playwright/test";
+
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`the camera visits both framed prints and the TV at ${size.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const root = page.locator("html");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(root).toHaveAttribute("data-camera", "room");
+    await expect(root).toHaveAttribute("data-intro", "running");
+    await expect(root).not.toHaveAttribute("data-scene", "");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(root).toHaveAttribute("data-intro", "start");
+    for (const [view, label] of [
+      ["portrait", "View framed portrait"],
+      ["group", "View framed group photo"],
+    ]) {
+      const frame = page.getByRole("button", { name: label });
+      const before = (await frame.boundingBox())!;
+      await frame.click();
+      await expect(root).toHaveAttribute("data-camera", view);
+      await expect
+        .poll(async () => {
+          const box = (await frame.boundingBox())!;
+          return (
+            box.width > before.width * 3 &&
+            Math.abs(box.x + box.width / 2 - size.width / 2) < 3 &&
+            Math.abs(box.y + box.height / 2 - size.height / 2) < 3 &&
+            box.height < size.height * 0.9 &&
+            box.width < size.width * 0.94
+          );
+        })
+        .toBe(true);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.getByRole("button", { name: "Back to room" }).click();
+      await expect
+        .poll(async () =>
+          Math.abs((await frame.boundingBox())!.width - before.width),
+        )
+        .toBeLessThan(2);
+    }
+    await page.getByRole("button", { name: "Move closer to the TV" }).click();
+    await expect(root).not.toHaveAttribute("data-scene", "");
+    await page
+      .getByRole("navigation", { name: "Desktop shortcuts" })
+      .getByRole("link", { name: "Work", exact: true })
+      .click();
+    await expect(page.locator(".project-grid")).toBeVisible();
+  });
+}
+
+test("a cold load waits for the desktop font before revealing the room", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let release!: () => void;
+  const blocked = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/jersey-10-400.woff2", async (route) => {
+    await blocked;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  try {
+    await expect(page.locator("html")).toHaveAttribute("data-camera", "room");
+    await expect(page.locator(".monitor")).toBeHidden();
+  } finally {
+    release();
+  }
+  await expect(page.locator(".monitor")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-intro", "start");
+  expect(
+    await page.evaluate(() => document.fonts.check('400 16px "Jersey 10"')),
+  ).toBe(true);
+});

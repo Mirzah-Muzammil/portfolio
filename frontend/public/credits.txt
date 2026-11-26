@@ -1,0 +1,5 @@
+TV Portfolio uses the CRT room artwork, pixel interface artwork and garden recording from Nostalgia Computer by Real Mehedi, adapted for Mirzah Muzammil's personal portfolio.
+https://www.framer.com/marketplace/templates/nostalgia-computer/
+Framer Community Limited Commercial License for Free Content: https://www.framer.com/legal/community-terms/
+
+Jersey 10 and Chivo Mono are used under the SIL Open Font License. Their copyright notices and licenses are in the fonts directory.
