@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function AfternoonSound() {
+export function RoomSound() {
   const audio = useRef<HTMLAudioElement>(null);
   const level = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const enabled = useRef(false);
@@ -15,7 +15,8 @@ export function AfternoonSound() {
     enabled.current = value;
     setOn(value);
     if (value)
-      void player.play().catch(() => {
+      void player.play().catch((error: Error) => {
+        if (error.name === "AbortError") return;
         enabled.current = false;
         setOn(false);
       });
@@ -54,7 +55,24 @@ export function AfternoonSound() {
       window.removeEventListener("pointerdown", first);
       window.removeEventListener("keydown", first);
     }
+    function syncRoom() {
+      const hour = new Date().getHours();
+      const period = hour >= 6 && hour < 18 ? "day" : "night";
+      document.documentElement.dataset.light = period;
+      const player = audio.current;
+      const src =
+        period === "day" ? "/audio/afternoon.mp3" : "/audio/night.mp3";
+      if (!player || player.getAttribute("src") === src) return;
+      player.src = src;
+      if (enabled.current && !document.hidden) {
+        player.volume = 0;
+        play(true, 1.5);
+      }
+    }
+    syncRoom();
+    const clock = setInterval(syncRoom, 60000);
     function visibility() {
+      syncRoom();
       if (document.hidden) audio.current?.pause();
       else if (enabled.current)
         void audio.current?.play().catch(() => setOn(false));
@@ -64,6 +82,7 @@ export function AfternoonSound() {
     document.addEventListener("visibilitychange", visibility);
     return () => {
       detach();
+      clearInterval(clock);
       clearTimeout(timeout);
       clearInterval(level.current);
       document.removeEventListener("visibilitychange", visibility);
@@ -71,7 +90,7 @@ export function AfternoonSound() {
   }, []);
   return (
     <>
-      <audio ref={audio} loop preload="none" src="/audio/afternoon.mp3" />
+      <audio ref={audio} loop preload="none" />
       <button
         className="keycap sound"
         type="button"

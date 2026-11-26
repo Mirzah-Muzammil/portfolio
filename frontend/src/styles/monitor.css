@@ -675,3 +675,22 @@
 :root[data-loading] body {
   background: #1a1511;
 }
+
+:root[data-light="night"] .monitor {
+  background: #0b0e15;
+}
+:root[data-light="night"] .room-art {
+  filter: brightness(0.55) saturate(0.64);
+}
+:root[data-light="night"] .room-light {
+  opacity: 1;
+  background-image:
+    radial-gradient(ellipse 19% 25% at 18% 51%, #ffc48a29, transparent),
+    radial-gradient(ellipse 26% 20% at 50% 77%, #f8b66924, transparent),
+    linear-gradient(95deg, #14223742, transparent 42%, #0b182eb3);
+  mask: url("/crt/room-5504.webp") center / 100% 100%;
+}
+:root[data-light="night"]:is([data-camera="portrait"], [data-camera="group"])
+  .room-art {
+  filter: brightness(0.82) saturate(0.85);
+}

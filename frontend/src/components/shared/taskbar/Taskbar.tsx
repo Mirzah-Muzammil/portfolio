@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { apps } from "../desktop/DesktopIcons";
-import { AfternoonSound } from "./AfternoonSound";
+import { RoomSound } from "./RoomSound";
 
 export function Taskbar({ documents }: { documents: Record<string, string> }) {
   const path = usePathname();
@@ -71,7 +71,7 @@ export function Taskbar({ documents }: { documents: Record<string, string> }) {
             Get in touch
           </Link>
         )}
-        <AfternoonSound />
+        <RoomSound />
         <time className="clock">{time}</time>
       </div>
     </footer>
