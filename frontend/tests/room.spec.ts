@@ -21,6 +21,11 @@ for (const size of [
       ["group", "View framed group photo"],
     ]) {
       const frame = page.getByRole("button", { name: label });
+      await expect
+        .poll(
+          async () => (await page.locator(".room-art").boundingBox())!.width,
+        )
+        .toBeCloseTo(Math.min(size.width * 1.48, size.height * 2.15), 0);
       const before = (await frame.boundingBox())!;
       await frame.click();
       await expect(root).toHaveAttribute("data-camera", view);
