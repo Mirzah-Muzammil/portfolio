@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useRouter } from "next/navigation";
 import { ZoomButton } from "./ZoomButton";
 
 type Destination = "room" | "close" | "portrait" | "group";
 type Camera = Destination | "manual";
 
 export function MonitorControls() {
+  const router = useRouter();
   const [disk, setDisk] = useState<"idle" | "out" | "in">("idle");
   const [on, setOn] = useState(true);
   const [view, setView] = useState<Camera>("room");
@@ -152,25 +154,35 @@ export function MonitorControls() {
           disabled={view !== "room" && view !== "manual" && view !== "group"}
           onClick={() => move(view === "group" ? "room" : "group")}
         />
-        <button
-          type="button"
-          className="disk-slot"
-          data-disk={disk}
-          aria-label={
-            disk === "out" ? "Insert floppy disk" : "Eject floppy disk"
-          }
-          aria-pressed={disk === "out"}
-          disabled={view !== "room" && view !== "manual"}
-          onClick={() =>
-            setDisk((position) => (position === "out" ? "in" : "out"))
-          }
-        >
+        <div className="disk-slot" data-disk={disk}>
           <span className="drive-mouth" aria-hidden="true" />
-          <span className="disk-travel" aria-hidden="true">
-            <span className="floppy" />
-          </span>
+          <button
+            type="button"
+            className="drive-button"
+            aria-label={
+              disk === "out" ? "Insert floppy disk" : "Eject floppy disk"
+            }
+            aria-pressed={disk === "out"}
+            disabled={view !== "room" && view !== "manual"}
+            onClick={() =>
+              setDisk((position) => (position === "out" ? "in" : "out"))
+            }
+          />
+          <button
+            type="button"
+            className="disk-travel"
+            aria-label="Read the letter on the floppy disk"
+            disabled={disk !== "out" || (view !== "room" && view !== "manual")}
+            onClick={() => {
+              if (!on) screenPower(true);
+              move("close");
+              router.push("/letter/");
+            }}
+          >
+            <span className="floppy" aria-hidden="true" />
+          </button>
           <i key={disk} className="drive-light" aria-hidden="true" />
-        </button>
+        </div>
         <button
           type="button"
           className="tv-target"

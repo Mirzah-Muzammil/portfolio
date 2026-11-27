@@ -781,8 +781,18 @@
   width: 6.9%;
   height: 5%;
 }
-.room-art .disk-slot:enabled {
+.room-art .drive-button:enabled,
+.room-art .disk-travel:enabled {
   cursor: pointer;
+}
+.drive-button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.disk-slot[data-disk="out"] .drive-button {
+  height: 46%;
 }
 .drive-mouth,
 .disk-travel,

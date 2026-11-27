@@ -583,3 +583,33 @@
 .career-list ul li + li {
   margin-top: 8px;
 }
+.app-window:has(.visitor-letter) {
+  --paper: #141414;
+  --ink: #dadada;
+  --rule: #626262;
+  background: var(--paper);
+  color: var(--ink);
+  filter: grayscale(1);
+}
+.visitor-letter {
+  max-width: 61ch;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 48px);
+  font: 400 clamp(14px, 1.55vw, 17px) / 1.65 var(--body);
+  color: #dadada;
+  text-shadow: 0 0 2px #ffffff24;
+}
+.visitor-letter h1 {
+  font: 500 1.15em/1.4 var(--body);
+  color: #eee;
+  text-shadow: inherit;
+}
+.visitor-letter p {
+  margin: 1.1em 0;
+}
+.visitor-letter footer {
+  margin-top: 1.6em;
+}
+.visitor-letter strong {
+  font-weight: 500;
+}

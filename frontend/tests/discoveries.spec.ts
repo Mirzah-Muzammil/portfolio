@@ -30,7 +30,10 @@ test("the hidden disk, screensaver and clock respond without a menu", async ({
   await expect
     .poll(async () => (await flap.boundingBox())!.height)
     .toBeLessThan(1);
-  await expect(slot).toHaveAttribute("aria-pressed", "false");
+  await expect(slot.locator(".drive-button")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
 });
 
 for (const width of [1440, 390]) {
