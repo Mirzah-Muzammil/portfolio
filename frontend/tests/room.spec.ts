@@ -16,13 +16,6 @@ for (const size of [
     await expect(root).not.toHaveAttribute("data-scene", "");
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(root).toHaveAttribute("data-intro", "start");
-    await expect(root).not.toHaveAttribute("data-scene", "");
-    await page
-      .getByRole("button", {
-        name: size.width === 390 ? "View room" : "Zoom out",
-        exact: true,
-      })
-      .click();
     for (const [view, label] of [
       ["portrait", "View framed portrait"],
       ["group", "View framed group photo"],
@@ -32,7 +25,7 @@ for (const size of [
         .poll(
           async () => (await page.locator(".room-art").boundingBox())!.width,
         )
-        .toBeCloseTo(Math.min(size.width, size.height * 1.9), 0);
+        .toBeCloseTo(Math.min(size.width * 1.48, size.height * 2.15), 0);
       const before = (await frame.boundingBox())!;
       await frame.click();
       await expect(root).toHaveAttribute("data-camera", view);

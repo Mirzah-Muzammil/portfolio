@@ -31,7 +31,7 @@ test("phone room view frames the desk and returns to the desktop", async ({
   await expect(page.locator(".wallpaper img")).toHaveCount(0);
   await page.getByRole("button", { name: "View room" }).click();
   const scene = await page.locator(".room-art").boundingBox();
-  expect(scene!.width).toBeCloseTo(390, 0);
+  expect(scene!.width).toBeCloseTo(390 * 1.48, 0);
   expect(scene!.y).toBeGreaterThan(0);
   await expect(page.locator(".wall-photo")).toHaveCount(2);
   for (const photo of await page.locator(".wall-photo").all())

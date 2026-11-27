@@ -30,8 +30,8 @@ export default function RootLayout({
       data-loading=""
     >
       <head>
-        <link rel="preload" as="image" href="/crt/desk.png" />
-        <link rel="preload" as="image" href="/crt/desk-glass-mask.svg" />
+        <link rel="preload" as="image" href="/crt/room-5504.webp" />
+        <link rel="preload" as="image" href="/crt/room-light-5504.webp" />
         <link
           rel="preload"
           as="font"
