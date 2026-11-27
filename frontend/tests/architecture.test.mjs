@@ -10,7 +10,7 @@ for (const path of pages) {
   test(path + " loads typed portfolio data on the server", () => {
     const code = readFileSync(join("src/app", path), "utf8");
     assert.doesNotMatch(code, /["']use client["']/);
-    assert.match(code, /get(?:Portfolio|Arcade)\(\)/);
+    assert.match(code, /get(?:Portfolio|Arcade|TvSettings)\(\)/);
     assert.doesNotMatch(code, /\bfetch\(|\buseEffect\(/);
   });
 }

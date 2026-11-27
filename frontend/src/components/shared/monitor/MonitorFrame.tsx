@@ -2,7 +2,13 @@ import { MonitorControls } from "./MonitorControls";
 
 import { Glass } from "./Glass";
 
-export function MonitorFrame({ children }: { children: React.ReactNode }) {
+export function MonitorFrame({
+  children,
+  projectPaths,
+}: {
+  children: React.ReactNode;
+  projectPaths: string[];
+}) {
   return (
     <div className="monitor">
       <main className="screen" aria-label="Portfolio desktop">
@@ -14,7 +20,7 @@ export function MonitorFrame({ children }: { children: React.ReactNode }) {
       </main>
       <div className="room-light" aria-hidden="true" />
       <div className="bezel" aria-hidden="true" />
-      <MonitorControls />
+      <MonitorControls projectPaths={projectPaths} />
     </div>
   );
 }

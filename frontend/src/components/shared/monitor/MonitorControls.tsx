@@ -2,11 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-type Camera = "room" | "close" | "portrait" | "group";
+import { useRouter } from "next/navigation";
+import { ZoomButton } from "./ZoomButton";
 
-export function MonitorControls() {
+type Destination = "room" | "close" | "portrait" | "group";
+type Camera = Destination | "manual";
+
+export function MonitorControls({ projectPaths }: { projectPaths: string[] }) {
+  const router = useRouter();
+  const diskIndex = useRef(0);
   const [on, setOn] = useState(true);
   const [view, setView] = useState<Camera>("room");
+  const [sliderOpen, setSliderOpen] = useState(false);
+  const [zoom, setZoom] = useState(0);
+  const slider = useRef<HTMLInputElement>(null);
+  const subject = useRef<Destination>("close");
   const intro = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const arrival = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const screenPower = useCallback((power: boolean) => {
@@ -15,13 +25,15 @@ export function MonitorControls() {
     if (desktop) desktop.inert = !power;
     setOn(power);
   }, []);
-  const move = useCallback((next: Camera, automatic = false) => {
+  const move = useCallback((next: Destination, automatic = false) => {
     clearTimeout(intro.current);
     clearTimeout(arrival.current);
     const root = document.documentElement;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (automatic && !reduced) root.dataset.intro = "running";
     else delete root.dataset.intro;
+    delete root.dataset.zoomTarget;
+    setSliderOpen(false);
     root.dataset.scene = "";
     root.dataset.camera = next;
     setView(next);
@@ -34,6 +46,34 @@ export function MonitorControls() {
       else arrival.current = setTimeout(finish, automatic ? 2400 : 950);
     }
   }, []);
+  function openSlider() {
+    const root = document.documentElement;
+    if (view !== "manual") subject.current = view === "room" ? "close" : view;
+    clearTimeout(intro.current);
+    clearTimeout(arrival.current);
+    root.dataset.zoomTarget = subject.current;
+    const style = getComputedStyle(root);
+    const progress = Number(style.getPropertyValue("--camera-progress")) || 0;
+    adjustZoom(Math.round(Math.max(0, Math.min(1, progress)) * 100));
+    setSliderOpen(true);
+  }
+  function adjustZoom(value: number) {
+    const root = document.documentElement;
+    root.style.setProperty("--manual-zoom", String(value / 100));
+    delete root.dataset.intro;
+    root.dataset.scene = "";
+    root.dataset.camera = "manual";
+    setView("manual");
+    setZoom(value);
+  }
+  function closeSlider() {
+    setSliderOpen(false);
+    if (zoom === 0) move("room");
+    else if (zoom === 100) move(subject.current);
+  }
+  useEffect(() => {
+    if (sliderOpen) slider.current?.focus();
+  }, [sliderOpen]);
   useEffect(() => {
     // The server renders the wide view so the first painted frame is the desk.
     let mounted = true;
@@ -102,52 +142,98 @@ export function MonitorControls() {
           type="button"
           className="wall-photo portrait-print"
           aria-label="View framed portrait"
-          disabled={view !== "room"}
+          disabled={view !== "room" && view !== "manual"}
           onClick={() => move("portrait")}
         />
         <button
           type="button"
           className="wall-photo group-print"
           aria-label="View framed group photo"
-          disabled={view !== "room"}
+          disabled={view !== "room" && view !== "manual"}
           onClick={() => move("group")}
         />
+        {projectPaths.length > 0 && (
+          <button
+            type="button"
+            className="disk-slot"
+            aria-label="Read project disk"
+            disabled={view !== "room" && view !== "manual"}
+            onClick={() => {
+              const project =
+                projectPaths[diskIndex.current % projectPaths.length];
+              diskIndex.current += 1;
+              if (!on) screenPower(true);
+              move("close");
+              router.push(project);
+            }}
+          />
+        )}
         <button
           type="button"
           className="tv-target"
           aria-label="Move closer to the TV"
-          disabled={view !== "room"}
+          disabled={view !== "room" && view !== "manual"}
           onClick={() => move("close")}
         />
       </div>
-      <button
+      <ZoomButton
         className="compact-camera"
-        type="button"
-        onClick={() => move(view === "room" ? "close" : "room")}
+        onHold={openSlider}
+        onStep={() => move(view === "room" ? "close" : "room")}
       >
         {view === "room"
           ? "Back to screen"
           : view === "close"
             ? "View room"
             : "Back to room"}
-      </button>
+      </ZoomButton>
       <div className="camera" role="group" aria-label="Camera">
         {[
           { label: "Zoom in", id: "zoom-in", room: false },
           { label: "Zoom out", id: "zoom-out", room: true },
         ].map((item) => (
-          <button
+          <ZoomButton
             key={item.id}
-            type="button"
-            aria-label={item.label}
-            aria-disabled={view === (item.room ? "room" : "close")}
-            title={item.label}
-            onClick={() => move(item.room ? "room" : "close")}
+            label={item.label}
+            atLimit={view === (item.room ? "room" : "close")}
+            onHold={openSlider}
+            onStep={() => move(item.room ? "room" : "close")}
           >
-            <span style={{ backgroundImage: `url(/icons/${item.id}.svg)` }} />
-          </button>
+            <span
+              style={{ backgroundImage: "url(/icons/" + item.id + ".svg)" }}
+            />
+          </ZoomButton>
         ))}
       </div>
+      {sliderOpen && (
+        <div
+          className="zoom-panel"
+          role="group"
+          aria-label="Manual zoom"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              closeSlider();
+            }
+          }}
+        >
+          <label htmlFor="camera-zoom">
+            Zoom <output>{zoom}%</output>
+          </label>
+          <input
+            id="camera-zoom"
+            ref={slider}
+            type="range"
+            min="0"
+            max="100"
+            value={zoom}
+            onChange={(e) => adjustZoom(Number(e.target.value))}
+          />
+          <button type="button" onClick={closeSlider}>
+            Done
+          </button>
+        </div>
+      )}
       <div className="case-power">
         <i aria-hidden="true" />
         <button

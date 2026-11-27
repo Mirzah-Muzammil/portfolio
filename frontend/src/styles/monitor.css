@@ -1,3 +1,8 @@
+@property --camera-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 @property --scene-width {
   syntax: "<length>";
   inherits: true;
@@ -50,7 +55,11 @@
 }
 .glass {
   background:
-    repeating-linear-gradient(to bottom, #00000029 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(
+      to bottom,
+      var(--scanline-color, #00000029) 0 1px,
+      transparent 1px 3px
+    ),
     radial-gradient(ellipse 72% 70% at 50% 48%, transparent 55%, #0009 100%),
     radial-gradient(ellipse 78% 74% at 50% 46%, #e4c49608, transparent);
 }
@@ -192,9 +201,17 @@
   );
   --far-width: min(148vw, 215dvh);
   --far-y: calc(100dvh - var(--far-width) * 0.508);
-  --scene-width: var(--near-width);
-  --scene-x: var(--near-x);
-  --scene-y: var(--near-y);
+  --goal-width: var(--near-width);
+  --goal-x: var(--near-x);
+  --goal-y: var(--near-y);
+  --scene-width: var(--goal-width);
+  --scene-x: var(--goal-x);
+  --scene-y: var(--goal-y);
+  --far-x: calc((100vw - var(--far-width)) / 2);
+  --camera-progress: calc(
+    (var(--scene-width) - var(--far-width)) /
+      (var(--goal-width) - var(--far-width))
+  );
   --unit: calc(var(--scene-width) / 5504);
   --scene-height: calc(var(--unit) * 3072);
   --screen-x: calc(var(--scene-x) + var(--unit) * 1983);
@@ -210,19 +227,19 @@
   --scene-x: calc((100vw - var(--far-width)) / 2);
   --scene-y: var(--far-y);
 }
-:root[data-camera="portrait"] {
+:root:is([data-camera="portrait"], [data-zoom-target="portrait"]) {
   --photo-width: min(1160vw, 825dvh);
-  --scene-width: var(--photo-width);
-  --scene-x: calc(50vw - var(--photo-width) * 0.274);
-  --scene-y: calc(50dvh - var(--photo-width) * 0.1802);
+  --goal-width: var(--photo-width);
+  --goal-x: calc(50vw - var(--photo-width) * 0.274);
+  --goal-y: calc(50dvh - var(--photo-width) * 0.1802);
 }
-:root[data-camera="group"] {
+:root:is([data-camera="group"], [data-zoom-target="group"]) {
   --photo-width: min(708vw, 885dvh);
-  --scene-width: var(--photo-width);
-  --scene-x: calc(
+  --goal-width: var(--photo-width);
+  --goal-x: calc(
     50vw - var(--photo-width) * (var(--group-left) + var(--group-width) / 2)
   );
-  --scene-y: calc(
+  --goal-y: calc(
     50dvh - var(--photo-width) *
       (var(--group-top) * 3072 / 5504 + var(--group-width) / 3)
   );
@@ -315,11 +332,11 @@
     background: center/contain no-repeat;
     filter: drop-shadow(0 0 4px #e4c49688);
   }
-  .camera button[aria-disabled="true"] {
+  .camera button[data-at-limit="true"] {
     opacity: 0.32;
     cursor: default;
   }
-  .camera button[aria-disabled="false"]:hover {
+  .camera button[data-at-limit="false"]:hover {
     background: var(--tint);
   }
   .physical-power,
@@ -612,7 +629,7 @@
       calc(var(--visible-height) / (100dvh - 2 * var(--screen-inset)))
     );
   }
-  :root[data-camera="close"] .monitor:has(.wallpaper) .compact-camera,
+  :root[data-camera="close"] .compact-camera,
   :root[data-camera="room"] .compact-camera {
     display: block;
     position: absolute;
@@ -638,7 +655,12 @@
     white-space: nowrap;
   }
 }
-:root:is([data-camera="group"], [data-camera="portrait"]) .compact-camera {
+:root:is(
+    [data-camera="group"],
+    [data-camera="portrait"],
+    [data-camera="manual"]
+  )
+  .compact-camera {
   position: absolute;
   z-index: 9;
   display: block;
@@ -693,4 +715,87 @@
 :root[data-light="night"]:is([data-camera="portrait"], [data-camera="group"])
   .room-art {
   filter: brightness(0.82) saturate(0.85);
+}
+
+:root[data-scanlines="off"] {
+  --scanline-color: transparent;
+}
+.screen {
+  filter: brightness(var(--tube-brightness, 1));
+}
+
+:root[data-camera="manual"] {
+  transition: none;
+  --scene-width: calc(
+    var(--far-width) + (var(--goal-width) - var(--far-width)) *
+      var(--manual-zoom)
+  );
+  --scene-x: calc(
+    var(--far-x) + (var(--goal-x) - var(--far-x)) * var(--manual-zoom)
+  );
+  --scene-y: calc(
+    var(--far-y) + (var(--goal-y) - var(--far-y)) * var(--manual-zoom)
+  );
+}
+.zoom-panel {
+  position: absolute;
+  z-index: 10;
+  bottom: 24px;
+  left: 78px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  align-items: center;
+  width: min(230px, calc(100vw - 40px));
+  padding: 12px;
+  background: #1b1b1c;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  font: 500 12px/1.2 var(--body);
+}
+.zoom-panel label {
+  display: flex;
+  justify-content: space-between;
+}
+.zoom-panel input {
+  grid-column: 1;
+  grid-row: 2;
+  width: 100%;
+  accent-color: var(--ink);
+}
+.zoom-panel button {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  padding: 8px;
+  border: 1px solid var(--rule);
+}
+.camera button,
+.compact-camera {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@media not all and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+  .zoom-panel {
+    left: 50%;
+    bottom: max(68px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+  }
+  :root[data-camera="close"] .monitor:not(:has(.wallpaper)) .compact-camera {
+    top: auto;
+    bottom: 0;
+    right: 20px;
+    padding: 1px 6px;
+  }
+}
+.disk-slot {
+  position: absolute;
+  left: 74%;
+  top: 59.3%;
+  width: 11.5%;
+  height: 7.1%;
+}
+.room-art .disk-slot:enabled {
+  cursor: pointer;
 }

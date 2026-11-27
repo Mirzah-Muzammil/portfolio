@@ -2,6 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import {
+  readPreferences,
+  roomTime,
+  watchPreferences,
+} from "@/lib/tv-preferences";
+
 export function RoomSound() {
   const audio = useRef<HTMLAudioElement>(null);
   const level = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
@@ -56,8 +62,8 @@ export function RoomSound() {
       window.removeEventListener("keydown", first);
     }
     function syncRoom() {
-      const hour = new Date().getHours();
-      const period = hour >= 6 && hour < 18 ? "day" : "night";
+      const time = roomTime(readPreferences().time);
+      const period = time >= "06:00" && time < "18:00" ? "day" : "night";
       document.documentElement.dataset.light = period;
       const player = audio.current;
       const src =
@@ -70,6 +76,7 @@ export function RoomSound() {
       }
     }
     syncRoom();
+    const unsubscribe = watchPreferences(syncRoom);
     const clock = setInterval(syncRoom, 60000);
     function visibility() {
       syncRoom();
@@ -82,6 +89,7 @@ export function RoomSound() {
     document.addEventListener("visibilitychange", visibility);
     return () => {
       detach();
+      unsubscribe();
       clearInterval(clock);
       clearTimeout(timeout);
       clearInterval(level.current);

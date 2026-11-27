@@ -1,0 +1,60 @@
+.settings {
+  padding: clamp(16px, 3vw, 32px);
+  max-width: 650px;
+  margin: auto;
+}
+.settings h1 {
+  font-size: clamp(36px, 5vw, 54px);
+  line-height: 1;
+}
+.settings fieldset {
+  border: 1px solid var(--rule);
+  margin: 20px 0;
+  padding: 16px;
+  min-width: 0;
+}
+.settings legend {
+  padding: 0 7px;
+  font-weight: 700;
+}
+.settings p {
+  font-size: 14px;
+}
+.presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.presets button,
+.settings input[type="time"] {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 7px 10px;
+}
+.presets button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 12px 0 16px;
+}
+.row span {
+  font-variant-numeric: tabular-nums;
+}
+.row input[type="range"] {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.settings input {
+  accent-color: var(--ink);
+}

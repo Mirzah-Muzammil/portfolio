@@ -7,6 +7,7 @@ export const apps = [
   { id: "experience", name: "Experience" },
   { id: "contact", name: "Contact" },
   { id: "arcade", name: "Arcade" },
+  { id: "settings", name: "Settings" },
 ] as const;
 
 export function DesktopIcons({ cv }: { cv: string }) {

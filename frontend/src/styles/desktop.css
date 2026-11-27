@@ -409,7 +409,7 @@ h2,
   left: 7%;
   right: 7%;
   top: 8%;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 0;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--rule);
@@ -481,9 +481,6 @@ h2,
   .screen-content:has(.wallpaper) .shortcut {
     grid-column: span 2;
   }
-  .screen-content:has(.wallpaper) .shortcut:nth-child(5) {
-    grid-column: 2 / span 2;
-  }
   .shortcut-label {
     font-size: clamp(11px, 3vw, 15px);
     padding-inline: 2px;
@@ -504,5 +501,70 @@ h2,
   }
   .wallpaper .type-line {
     width: min(100%, 360px);
+  }
+}
+.clock-toggle {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.saver-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  touch-action: manipulation;
+  cursor: inherit;
+}
+.saver-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  background: #0b0c10;
+  container-type: size;
+}
+.saver-stage:focus {
+  outline: none;
+}
+.saver-x,
+.saver-y {
+  display: block;
+  width: 100px;
+  height: 60px;
+}
+.saver-x {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: saver-across 4.7s linear infinite alternate;
+}
+.saver-y {
+  animation: saver-down 3.1s linear infinite alternate;
+  color: var(--ink);
+  font: 68px/0.9 var(--display);
+}
+@keyframes saver-across {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100cqw - 100px));
+  }
+}
+@keyframes saver-down {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(100cqh - 60px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saver-x,
+  .saver-y {
+    animation: none;
+  }
+  .saver-x {
+    left: calc(50% - 50px);
+    top: calc(50% - 30px);
   }
 }
