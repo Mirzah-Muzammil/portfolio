@@ -3,9 +3,15 @@ import { AppWindow } from "@/components/shared/window/AppWindow";
 import type { ArcadeGame } from "@/lib/api/arcade";
 import { BlocksGame } from "../blocks/BlocksGame";
 import { DriveGame } from "../drive/DriveGame";
+import { KannurGame } from "../kannur/KannurGame";
 import { SnakeGame } from "../snake/SnakeGame";
 
-const games = { drive: DriveGame, snake: SnakeGame, blocks: BlocksGame };
+const games = {
+  drive: DriveGame,
+  snake: SnakeGame,
+  blocks: BlocksGame,
+  kannur: KannurGame,
+};
 export function ArcadePlayer({ game }: { game: ArcadeGame }) {
   const Game = games[game.id];
   return (

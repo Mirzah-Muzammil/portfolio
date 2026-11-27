@@ -1,5 +1,5 @@
 export type ArcadeGame = {
-  id: "drive" | "snake" | "blocks";
+  id: "drive" | "snake" | "blocks" | "kannur";
   title: string;
   description: string;
 };
@@ -19,6 +19,11 @@ const games: ArcadeGame[] = [
     id: "blocks",
     title: "Falling Blocks",
     description: "Rotate the pieces and clear full rows.",
+  },
+  {
+    id: "kannur",
+    title: "Kannur Trip",
+    description: "Ride the buses around real Kannur and meet other visitors.",
   },
 ];
 

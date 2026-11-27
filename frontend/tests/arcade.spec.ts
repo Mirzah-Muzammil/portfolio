@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { getArcade } from "../src/lib/api/arcade";
 import { gotoScreen } from "./helpers";
 
-test("the arcade opens all three games and links back to the portfolio", async ({
+test("the arcade opens every game and links back to the portfolio", async ({
   page,
 }) => {
   await gotoScreen(page);
