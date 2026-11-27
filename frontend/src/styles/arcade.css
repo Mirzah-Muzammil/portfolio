@@ -101,6 +101,12 @@ body:has(.arcade-player) .taskbar {
   inset: 6px;
   translate: 0 0;
 }
+/* Picking a game grows the Arcade window rather than opening a new one. */
+@media (prefers-reduced-motion: no-preference) {
+  .app-window:has(.arcade-library, .arcade-player) {
+    transition: inset 0.35s ease;
+  }
+}
 .window-body:has(.arcade-player) {
   display: flex;
   flex-direction: column;
