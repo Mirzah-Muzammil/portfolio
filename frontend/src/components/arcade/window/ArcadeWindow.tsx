@@ -19,7 +19,8 @@ export function ArcadeWindow({
     <AppWindow
       label="Arcade"
       detail={game?.title}
-      parent="/arcade"
+      // Closing a game goes back to the list; closing the list, to the desktop.
+      parent={game ? "/arcade" : "/"}
       status={game?.title ?? games.length + " games"}
     >
       {children}
