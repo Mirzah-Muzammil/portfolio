@@ -11,6 +11,7 @@ import {
   WIDTH,
 } from "./game";
 import type { Game, Kind, Move } from "./game";
+import keys from "../keys.module.css";
 import styles from "./blocks.module.css";
 
 const kinds = Object.keys(shapes) as Kind[];
@@ -29,21 +30,30 @@ const readyStack: [Kind, number, number][] = [
   ["I", 5, 19],
   ["S", 5, 17],
 ];
-const controls: { action: Move; label: string; key: string; glyph: string }[] =
-  [
-    { action: "left", label: "Move left", key: "←", glyph: "←" },
-    { action: "right", label: "Move right", key: "→", glyph: "→" },
-    { action: "rotate", label: "Rotate", key: "↑", glyph: "↻" },
-    { action: "down", label: "Move down", key: "↓", glyph: "↓" },
-    { action: "drop", label: "Hard drop", key: "Space", glyph: "Drop" },
-  ];
-const keys: Record<string, Move> = {
+// The phone keypad: arrows in a cross, 5 in the middle drops the piece.
+const pad: { action: Move; label: string; place: string; glyph: string }[] = [
+  { action: "rotate", label: "Rotate", place: "up", glyph: "↻" },
+  { action: "left", label: "Move left", place: "left", glyph: "◀" },
+  { action: "drop", label: "Hard drop", place: "centre", glyph: "5" },
+  { action: "right", label: "Move right", place: "right", glyph: "▶" },
+  { action: "down", label: "Move down", place: "down", glyph: "▼" },
+];
+const keyMap: Record<string, Move> = {
   ArrowLeft: "left",
   ArrowRight: "right",
   ArrowUp: "rotate",
   ArrowDown: "down",
   " ": "drop",
+  "4": "left",
+  "6": "right",
+  "2": "rotate",
+  "8": "down",
+  "5": "drop",
 };
+// Every five rows is a new level, and each level falls faster.
+const levelOf = (lines: number) => Math.floor(lines / 5) + 1;
+const fallMs = (lines: number) =>
+  Math.max(110, 650 - (levelOf(lines) - 1) * 60);
 const randomKind = () => kinds[Math.floor(Math.random() * kinds.length)];
 
 function tile(x: number, y: number, kind: Kind) {
@@ -73,6 +83,7 @@ export function BlocksGame() {
   const field = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
   const playing = Boolean(game && !game.over);
+  const speed = fallMs(game?.lines ?? 0);
   const restart = useCallback(() => {
     if (document.documentElement.dataset.power === "off") return;
     setGame(newGame(randomKind(), randomKind()));
@@ -91,7 +102,7 @@ export function BlocksGame() {
     function syncTimer() {
       window.clearInterval(timer);
       if (!document.hidden && root.dataset.power !== "off") {
-        timer = window.setInterval(() => move("down"), 650);
+        timer = window.setInterval(() => move("down"), speed);
       }
     }
     const power = new MutationObserver(syncTimer);
@@ -103,7 +114,7 @@ export function BlocksGame() {
       power.disconnect();
       document.removeEventListener("visibilitychange", syncTimer);
     };
-  }, [playing, move]);
+  }, [playing, move, speed]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -127,9 +138,10 @@ export function BlocksGame() {
       if (event.key.toLowerCase() === "r" && !event.repeat) {
         event.preventDefault();
         restart();
-      } else if (playing && keys[event.key]) {
+      } else if (playing && keyMap[event.key]) {
         event.preventDefault();
-        if (event.key !== " " || !event.repeat) move(keys[event.key]);
+        if (!["5", " "].includes(event.key) || !event.repeat)
+          move(keyMap[event.key]);
       }
     }
     document.addEventListener("keydown", onKey);
@@ -231,6 +243,10 @@ export function BlocksGame() {
               <dd>{String(game?.score ?? 0).padStart(5, "0")}</dd>
             </div>
             <div>
+              <dt>Level</dt>
+              <dd>{String(levelOf(game?.lines ?? 0)).padStart(2, "0")}</dd>
+            </div>
+            <div>
               <dt>Lines</dt>
               <dd>{String(game?.lines ?? 0).padStart(2, "0")}</dd>
             </div>
@@ -254,27 +270,6 @@ export function BlocksGame() {
                 }).map(({ x, y }) => tile(x, y, game.next))}
             </svg>
           </div>
-          <div
-            className={styles.controls}
-            role="group"
-            aria-label="Block controls"
-          >
-            {controls.map(({ action, label, key, glyph }) => (
-              <button
-                type="button"
-                key={action}
-                disabled={!playing}
-                aria-label={label}
-                title={`${label} (${key})`}
-                onClick={() => {
-                  move(action);
-                  field.current?.focus({ preventScroll: true });
-                }}
-              >
-                {glyph}
-              </button>
-            ))}
-          </div>
           {playing && (
             <button type="button" className={styles.restart} onClick={restart}>
               Restart
@@ -282,8 +277,26 @@ export function BlocksGame() {
           )}
         </div>
       </div>
+      <div className={keys.pad} role="group" aria-label="Block controls">
+        {pad.map(({ action, label, place, glyph }) => (
+          <button
+            type="button"
+            key={action}
+            className={keys[place]}
+            disabled={!playing}
+            aria-label={label}
+            title={label}
+            onClick={() => {
+              move(action);
+              field.current?.focus({ preventScroll: true });
+            }}
+          >
+            {glyph}
+          </button>
+        ))}
+      </div>
       <p className={styles.hint}>
-        Arrow keys move and rotate. Space drops. R restarts.
+        Arrows or 2 4 6 8 move and rotate. Space or 5 drops. R restarts.
       </p>
     </section>
   );

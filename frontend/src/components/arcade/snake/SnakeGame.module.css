@@ -1,62 +1,76 @@
+/* A pocket phone from the early 2000s: a backlit monochrome LCD and a keypad
+   of chunky raised keys. */
 .game {
-  width: min(100%, 430px);
+  width: min(100%, 300px);
   margin-inline: auto;
-  color: #ffe4b8;
   text-shadow: none;
 }
 
-.hud,
-.footer,
-.pad {
-  display: flex;
-  align-items: center;
+.handset {
+  padding: 14px 16px 18px;
+  border-radius: 30px 30px 44px 44px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, #ffffff1f, #0000 60%),
+    linear-gradient(180deg, #3d4552, #262c36 55%, #1b2028);
+  box-shadow:
+    inset 0 1px 0 #ffffff2e,
+    inset 0 -3px 6px #0008,
+    0 10px 24px #000a;
+}
+
+.speaker {
+  display: block;
+  width: 46px;
+  height: 5px;
+  margin: 0 auto 10px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #0b0e12 0 3px, #2a313c 3px 5px);
+}
+
+.lcd {
+  padding: 6px 8px 8px;
+  border: 5px solid #11151b;
+  border-radius: 6px;
+  /* The green backlight, a touch brighter in the middle. */
+  background:
+    radial-gradient(90% 80% at 50% 45%, #c6d99a, #a9c07a 70%, #94ab67), #a9c07a;
+  box-shadow: inset 0 2px 6px #0006;
+  color: #1c2410;
 }
 
 .hud {
-  min-height: 38px;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-
-.score {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 3px;
 }
 
 .score strong {
-  margin-left: 5px;
-  font: 27px/1 var(--display);
-  vertical-align: middle;
+  font: 400 22px/1 var(--display);
+  letter-spacing: 0.08em;
 }
 
-.start,
-.pad button {
-  border: 1px solid #af8b61;
-  background: #2a2630;
-  color: #ffe2a9;
-  touch-action: manipulation;
-}
-
-.start {
-  padding: 6px 10px;
-  font-size: 12px;
-}
-
-.game :focus-visible {
-  outline-color: #f9c47c;
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .board {
   position: relative;
-  border: 2px solid #a17f5e;
-  background: #151926;
-  box-shadow: inset 0 0 20px #080b16;
+  outline: none;
 }
 
 .board svg {
   display: block;
   width: 100%;
+  /* The faint ghost every LCD pixel casts on the glass behind it. */
+  filter: drop-shadow(1px 1px 0 #1c241033);
+}
+
+.eye {
+  fill: #b5cb88;
 }
 
 .message {
@@ -64,46 +78,47 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  border: 1px solid #c29868;
-  padding: 5px 14px;
+  padding: 2px 10px 4px;
+  border: 2px solid #1c2410;
+  background: #b3c985;
+  color: #1c2410;
   white-space: nowrap;
-  background: #201e28;
-  font: 32px/1 var(--display);
+  font: 400 28px/1 var(--display);
 }
 
-.footer {
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 5px 9px;
-  padding-top: 8px;
+.softkeys {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 10px;
+}
+
+.softkey {
+  min-width: 120px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(#58616f, #3a414c);
+  box-shadow:
+    inset 0 1px 0 #ffffff33,
+    0 3px 0 #12161c;
+  color: #dfe6ee;
+  font: 600 12px/1 var(--body);
+  letter-spacing: 0.04em;
+  touch-action: manipulation;
+}
+
+.softkey:disabled {
+  opacity: 0.5;
+}
+
+.game :focus-visible {
+  outline: 2px solid #f9c47c;
+  outline-offset: 2px;
+}
+
+.help {
+  margin: 10px 0 0;
   font-size: 11px;
-}
-
-.pad {
-  gap: 4px;
-}
-
-.pad button {
-  width: 36px;
-  height: 32px;
-  font-size: 19px;
-  line-height: 1;
-}
-
-.pad button:disabled {
-  opacity: 0.55;
-}
-.pad button:active:enabled,
-.start:active {
-  background: #604537;
-}
-
-@media (pointer: coarse) {
-  .pad button {
-    width: 44px;
-    height: 44px;
-  }
-  .start {
-    min-height: 44px;
-  }
+  text-align: center;
+  color: #ffe4b8;
 }

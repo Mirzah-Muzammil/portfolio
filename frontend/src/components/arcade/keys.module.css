@@ -1,0 +1,67 @@
+/* The raised square keys of an old phone keypad, shared by the arcade games. */
+/* Raised square keys in a cross, 5 in the middle. */
+.pad {
+  display: grid;
+  grid-template:
+    ". up ." 52px
+    "left centre right" 52px
+    ". down ." 52px / 52px 52px 52px;
+  gap: 6px;
+  justify-content: center;
+}
+
+/* Just the top two rows, for games with no use for down. */
+.pad.short {
+  grid-template:
+    ". up ." 52px
+    "left centre right" 52px / 52px 52px 52px;
+}
+
+.pad button {
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #eef1f4, #c3c9d0);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -2px 0 #9aa2ac,
+    0 5px 0 #6d7580,
+    0 7px 8px #0007;
+  color: #2a313b;
+  font:
+    400 18px/1 system-ui,
+    sans-serif;
+  touch-action: manipulation;
+  transition:
+    transform 0.05s,
+    box-shadow 0.05s;
+}
+
+.pad button:active:enabled {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 #9aa2ac,
+    0 1px 0 #6d7580,
+    0 2px 3px #0007;
+}
+
+.pad button:disabled {
+  color: #2a313b80;
+}
+
+.up {
+  grid-area: up;
+}
+.left {
+  grid-area: left;
+}
+.right {
+  grid-area: right;
+}
+.down {
+  grid-area: down;
+}
+.pad .centre {
+  grid-area: centre;
+  font: 700 20px/1 var(--body);
+}

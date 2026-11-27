@@ -57,7 +57,8 @@
   font-size: 11px;
   line-height: 1.45;
 }
-.game button {
+.overlay button,
+.restart {
   border: 1px solid #8d7d6b;
   color: #f4e7d1;
   background: #2a2c3a;
@@ -65,10 +66,10 @@
   font-family: inherit;
   text-shadow: none;
 }
-.game button:hover:enabled {
+.restart:hover:enabled {
   background: #4c3b39;
 }
-.game button:active:enabled {
+.restart:active:enabled {
   transform: translateY(1px);
 }
 .overlay button,
@@ -121,28 +122,10 @@
   background: #10131e;
   border: 1px solid #635b57;
 }
-.controls {
-  display: grid;
-  gap: 4px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.controls button {
-  min-height: 34px;
-  font:
-    500 21px/1 var(--body),
-    monospace;
-}
-.controls button:last-child {
-  grid-column: span 2;
-  font-size: 13px;
-}
-.controls button:disabled {
-  opacity: 0.47;
-}
 .hint {
   text-align: center;
   margin: 0;
-  padding: 4px 8px 10px;
+  padding: 12px 8px 10px;
 }
 @container (max-width: 370px) {
   .cabinet {
@@ -165,7 +148,6 @@
   }
 }
 @media (pointer: coarse) {
-  .controls button,
   .restart,
   .overlay button {
     min-height: 44px;

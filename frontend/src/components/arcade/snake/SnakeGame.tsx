@@ -10,9 +10,11 @@ import {
   turn,
   type Direction,
 } from "./game";
+import keys from "../keys.module.css";
 import styles from "./SnakeGame.module.css";
 
-const keys: Record<string, Direction> = {
+// Arrow keys, WASD, or the number keys of an old phone keypad.
+const keyMap: Record<string, Direction> = {
   ArrowUp: "up",
   ArrowDown: "down",
   ArrowLeft: "left",
@@ -21,13 +23,18 @@ const keys: Record<string, Direction> = {
   s: "down",
   a: "left",
   d: "right",
+  "2": "up",
+  "8": "down",
+  "4": "left",
+  "6": "right",
 };
-const controls = [
-  ["left", "←"],
-  ["up", "↑"],
-  ["down", "↓"],
-  ["right", "→"],
+const pad = [
+  ["up", "▲"],
+  ["left", "◀"],
+  ["right", "▶"],
+  ["down", "▼"],
 ] as const;
+const ink = "#1c2410";
 
 export function SnakeGame() {
   const [game, setGame] = useState(() => newGame());
@@ -69,14 +76,14 @@ export function SnakeGame() {
 
   function handleKey(event: KeyboardEvent<HTMLElement>) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    const direction = keys[event.key];
+    const direction = keyMap[event.key];
     if (direction && game.phase === "playing") {
       event.preventDefault();
       steer(direction);
     } else if (
-      event.target === board.current &&
+      (event.target === board.current || event.key === "5") &&
       game.phase !== "playing" &&
-      ["Enter", " "].includes(event.key)
+      ["Enter", " ", "5"].includes(event.key)
     ) {
       event.preventDefault();
       start();
@@ -90,77 +97,100 @@ export function SnakeGame() {
       className={styles.game}
       onKeyDown={handleKey}
     >
-      <div className={styles.hud}>
-        <span className={styles.score}>
-          Score <strong>{String(game.score).padStart(3, "0")}</strong>
-        </span>
-        {game.phase !== "playing" && (
-          <button className={styles.start} type="button" onClick={start}>
-            {finished ? "Play again" : "Start game"} ▸
+      <div className={styles.handset}>
+        <span className={styles.speaker} aria-hidden="true" />
+        <div className={styles.lcd}>
+          <div className={styles.hud}>
+            <span className={styles.score}>
+              <span className={styles.hidden}>Score </span>
+              <strong>{String(game.score).padStart(3, "0")}</strong>
+            </span>
+          </div>
+          <div
+            className={styles.board}
+            ref={board}
+            tabIndex={0}
+            aria-label="Snake board"
+            aria-describedby="snake-controls"
+          >
+            <svg
+              role="img"
+              aria-label="Snake and food"
+              viewBox={`-1 -1 ${columns * 10 + 2} ${rows * 10 + 2}`}
+              shapeRendering="crispEdges"
+            >
+              <rect
+                x="-0.5"
+                y="-0.5"
+                width={columns * 10 + 1}
+                height={rows * 10 + 1}
+                fill="none"
+                stroke={ink}
+              />
+              {game.food && (
+                <g
+                  transform={`translate(${game.food.x * 10} ${game.food.y * 10})`}
+                  fill={ink}
+                >
+                  <path d="M4 1h2v2h2v2h1v1H8v2H6v1H4V8H2V6H1V5h1V3h2z" />
+                </g>
+              )}
+              {game.snake.map(({ x, y }, index) => {
+                // Each segment is a block of LCD dots, bridged to the next one
+                // so the body reads as one chunky line.
+                const next = game.snake[index + 1];
+                return (
+                  <g key={`${x}-${y}`} fill={ink}>
+                    <rect x={x * 10 + 1} y={y * 10 + 1} width="8" height="8" />
+                    {next && (
+                      <rect
+                        x={Math.min(x, next.x) * 10 + 1}
+                        y={Math.min(y, next.y) * 10 + 1}
+                        width={x === next.x ? 8 : 18}
+                        height={y === next.y ? 8 : 18}
+                      />
+                    )}
+                    {index === 0 && (
+                      <rect
+                        x={x * 10 + 5}
+                        y={y * 10 + 3}
+                        width="2"
+                        height="2"
+                        className={styles.eye}
+                      />
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+            {finished && (
+              <span role="status" className={styles.message}>
+                {game.phase === "won" ? "Board cleared!" : "Game over"}
+              </span>
+            )}
+            {game.phase === "ready" && (
+              <span className={styles.message} aria-hidden="true">
+                Snake
+              </span>
+            )}
+          </div>
+        </div>
+        <div className={styles.softkeys}>
+          <button
+            className={styles.softkey}
+            type="button"
+            disabled={game.phase === "playing"}
+            onClick={start}
+          >
+            {finished ? "Play again" : "Start game"}
           </button>
-        )}
-      </div>
-      <div
-        className={styles.board}
-        ref={board}
-        tabIndex={0}
-        aria-label="Snake board"
-        aria-describedby="snake-controls"
-      >
-        <svg
-          role="img"
-          aria-label="Snake and food"
-          viewBox={`0 0 ${columns * 10} ${rows * 10}`}
-          shapeRendering="crispEdges"
-        >
-          <defs>
-            <pattern
-              id="snake-grid"
-              width="10"
-              height="10"
-              patternUnits="userSpaceOnUse"
-            >
-              <rect width="1" height="1" fill="#4c4244" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#snake-grid)" />
-          {game.food && (
-            <g
-              transform={`translate(${game.food.x * 10} ${game.food.y * 10})`}
-              fill="#ff9b69"
-            >
-              <path d="M4 1h2v2h2v2h1v2H7v2H3V7H1V5h1V3h2z" />
-              <rect x="3" y="3" width="2" height="2" fill="#ffe2ab" />
-            </g>
-          )}
-          {game.snake.map(({ x, y }, index) => (
-            <rect
-              key={`${x}-${y}`}
-              x={x * 10 + 1}
-              y={y * 10 + 1}
-              width="8"
-              height="8"
-              fill={index === 0 ? "#fff0cc" : "#deb572"}
-            />
-          ))}
-        </svg>
-        {finished && (
-          <span role="status" className={styles.message}>
-            {game.phase === "won" ? "Board cleared!" : "Game over"}
-          </span>
-        )}
-      </div>
-      <div className={styles.footer}>
-        <p id="snake-controls">Arrow keys or WASD to steer. Eat the fruit.</p>
-        <div
-          className={styles.pad}
-          role="group"
-          aria-label="Direction controls"
-        >
-          {controls.map(([direction, icon]) => (
+        </div>
+        <div className={keys.pad} role="group" aria-label="Direction controls">
+          {pad.map(([direction, icon]) => (
             <button
               key={direction}
               type="button"
+              className={keys[direction]}
               disabled={game.phase !== "playing"}
               aria-label={`Move ${direction}`}
               onClick={() => steer(direction)}
@@ -168,8 +198,21 @@ export function SnakeGame() {
               {icon}
             </button>
           ))}
+          <button
+            type="button"
+            className={keys.centre}
+            aria-label="Start"
+            tabIndex={-1}
+            disabled={game.phase === "playing"}
+            onClick={start}
+          >
+            5
+          </button>
         </div>
       </div>
+      <p id="snake-controls" className={styles.help}>
+        Arrows, WASD or 2 4 6 8 to steer. 5 starts.
+      </p>
     </section>
   );
 }

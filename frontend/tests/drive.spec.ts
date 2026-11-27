@@ -14,6 +14,19 @@ test("Night Drive handles steering, scoring, power loss, a crash, and a new run"
   await page.keyboard.press("ArrowRight");
   await page.clock.runFor(2_520);
   await expect(game.getByLabel("Cars passed: 1")).toBeVisible();
+  const speed = Number(await game.locator("b").nth(1).textContent());
+  expect(speed).toBeGreaterThan(80);
+
+  // Nitro spends a charge and makes the car much faster for a moment.
+  const tank = game.getByRole("meter", { name: "Nitro" });
+  await expect(tank).toHaveAttribute("aria-valuenow", "3");
+  await page.keyboard.press("ArrowUp");
+  await page.clock.runFor(80);
+  await expect(tank).toHaveAttribute("aria-valuenow", "2");
+  expect(Number(await game.locator("b").nth(1).textContent())).toBeGreaterThan(
+    speed * 1.5,
+  );
+  await page.keyboard.press("ArrowLeft");
 
   await page.evaluate(() => {
     document.documentElement.dataset.power = "off";

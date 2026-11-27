@@ -4,53 +4,81 @@ const horizon = 52;
 
 export const trafficLanes = [1, 0, 2, 0, 1, 2, 1, 2, 0];
 
-// Each character is one pixel of the rear of a car.
+// Each character is one pixel of the rear of a sports car: a rear wing,
+// wide tail lights, a number plate and twin exhausts.
 const sprite = [
-  "     hhhhhhhhhh     ",
-  "    hbwwwwwwwwbh    ",
-  "   hbwwwwwggwwwbh   ",
-  "   bwwwwwggwwwwwb   ",
-  "  hbbbbbbbbbbbbbbh  ",
-  " hhhhhhhhhhhhhhhhhh ",
-  " brrrbbhhhhhbbbrrrb ",
-  " brrrbbbbbbbbbbrrrb ",
-  " bbbbbbbaaaabbbbbbb ",
-  "  tddddddddddddddt  ",
-  "  ttt          ttt  ",
+  " ssssssssssssssssssssss ",
+  "   o   hhhhhhhhhh   o   ",
+  "   o  hwwwwwwwwwwh  o   ",
+  "     hwwlwwwwwwwwwh     ",
+  "    hbwwwlwwwwwwwwbh    ",
+  "   hbbbbbbbbbbbbbbbbh   ",
+  "  hbbbbbbbbbbbbbbbbbbh  ",
+  " oRRRrbbbbbbbbbbbbrRRRo ",
+  " oRRRrbbbppppppbbbrRRRo ",
+  " oBBBBBBBppppppBBBBBBBo ",
+  " oBBBBBBBBBBBBBBBBBBBBo ",
+  "  ttte  oooooooo  ettt  ",
+  "  ttt              ttt  ",
 ];
+const half = sprite[0].length / 2;
+// Scaled so the wider sprite stands as tall on the road as the old one.
+const fit = 20 / sprite[0].length;
+
+const paints = [
+  { b: "#5f86b4", B: "#3c5a80", h: "#b4cde6" },
+  { b: "#e4ddcc", B: "#a9a08e", h: "#fffaf0" },
+  { b: "#5f9a6a", B: "#3c6646", h: "#a9d6b0" },
+  { b: "#8d6cb0", B: "#5d4580", h: "#c7b2e0" },
+];
+const player = { b: "#d9472f", B: "#962d20", h: "#ff9c6e" };
 
 function drawCar(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   scale: number,
-  player: boolean,
+  paint: { b: string; B: string; h: string },
+  flame = 0,
 ) {
   const palette: Record<string, string> = {
-    h: player ? "#f8bb67" : "#fff1ce",
-    b: player ? "#bb5c36" : "#bba89c",
-    w: "#28273c",
-    g: "#64566a",
-    r: "#ff8953",
-    a: "#ffe4ae",
-    d: "#513741",
-    t: "#101220",
+    ...paint,
+    s: "#262130",
+    o: "#1a1622",
+    w: "#20202f",
+    l: "#6c6f8c",
+    r: "#ff6a3d",
+    R: "#ffb27a",
+    p: "#f3e6c4",
+    e: "#8a8794",
+    t: "#0e0f1a",
   };
-  for (let row = 0; row < sprite.length; row++) {
+  scale *= fit;
+  const cell = (col: number, row: number, color: string) => {
+    const left = Math.round(x + (col - half) * scale);
+    const top = Math.round(y + (row - sprite.length) * scale);
+    ctx.fillStyle = color;
+    ctx.fillRect(
+      left,
+      top,
+      Math.max(1, Math.round(x + (col + 1 - half) * scale) - left),
+      Math.max(1, Math.round(y + (row + 1 - sprite.length) * scale) - top),
+    );
+  };
+  for (let row = 0; row < sprite.length; row++)
     for (let col = 0; col < sprite[row].length; col++) {
       const color = palette[sprite[row][col]];
-      if (!color) continue;
-      const left = Math.round(x + (col - 10) * scale);
-      const top = Math.round(y + (row - sprite.length) * scale);
-      ctx.fillStyle = color;
-      ctx.fillRect(
-        left,
-        top,
-        Math.round(x + (col - 9) * scale) - left,
-        Math.round(y + (row + 1 - sprite.length) * scale) - top,
-      );
+      if (color) cell(col, row, color);
     }
-  }
+  // Nitro: blue flames licking back from both exhausts.
+  if (flame > 0)
+    for (const col of [4, 5, 18, 19])
+      for (let row = 0; row < flame; row++)
+        cell(
+          col,
+          sprite.length - 1 + row,
+          row < 1 ? "#ffffff" : row < flame - 1 ? "#7fd8ff" : "#3f7dff",
+        );
 }
 
 export function paintRoad(
@@ -59,6 +87,8 @@ export function paintRoad(
   traffic: number,
   approach: number,
   travel: number,
+  car = 0,
+  boost = false,
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -128,11 +158,27 @@ export function paintRoad(
       rect("#f8c381", x, y - 10 * distance, 1 + 2 * distance, 1 + 2 * distance);
     }
   }
-  const carInLane = (carLane: number, progress: number, player: boolean) => {
+  if (boost) {
+    // Speed streaks rushing past at the edges of the view.
+    for (let i = 0; i < 14; i++) {
+      const seed = (i * 97 + Math.floor(travel * 6) * 31) % 160;
+      const side = i % 2 ? 1 : -1;
+      const x = width / 2 + side * (60 + ((i * 53) % 100));
+      rect("#fff1d455", x, horizon + 8 + (seed % 90), 1, 10 + (i % 3) * 6);
+    }
+  }
+  const carInLane = (carLane: number, progress: number, mine: boolean) => {
     const depth = progress * progress;
     const x = width / 2 + ((carLane - 1) * (8 + 149 * depth) * 2) / 3;
     const y = horizon + depth * (height - horizon);
-    drawCar(ctx, x, y, 0.21 + depth * 1.77, player);
+    drawCar(
+      ctx,
+      x,
+      y,
+      0.21 + depth * 1.77,
+      mine ? player : paints[car % paints.length],
+      mine && boost ? 4 + (Math.floor(travel * 9) % 2) : 0,
+    );
   };
   if (approach < 0.94) carInLane(traffic, approach, false);
   carInLane(lane, 0.94, true);

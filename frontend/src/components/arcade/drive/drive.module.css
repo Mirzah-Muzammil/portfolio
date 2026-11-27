@@ -49,14 +49,70 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 14px;
-  padding: 8px 10px;
+  gap: 12px 14px;
+  padding: 10px 12px 16px;
   border-top: 1px solid #966755;
+}
+
+.speed {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  display: grid;
+  justify-items: end;
+  padding: 1px 6px 2px;
+  background: #161829;
+  color: #f8d9a4;
+  font: 500 11px/1.3 var(--body);
+}
+
+.speed b {
+  color: #fff3d6;
+  font: 400 22px/1 var(--display);
+}
+
+.speed small {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.tank {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  background: #161829;
+  color: #8fd8ff;
+  font: 700 10px/1 var(--body);
+  letter-spacing: 0.06em;
+}
+
+.tank i {
+  width: 14px;
+  height: 8px;
+  border: 1px solid #5ab4e6;
+  background: linear-gradient(90deg, #8fd8ff calc(var(--fill) * 100%), #0000 0);
+}
+
+/* Nitro shakes the view a little. */
+.scene[data-boost="true"] canvas {
+  animation: rumble 0.12s steps(2) infinite;
+}
+
+@keyframes rumble {
+  50% {
+    transform: translate(0.5px, -0.5px);
+  }
 }
 
 .readout {
   display: grid;
-  gap: 1px;
+  justify-items: start;
+  gap: 6px;
+  max-width: 260px;
 }
 
 .readout strong {
@@ -68,42 +124,26 @@
   font: 400 12px/1.35 var(--body);
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.controls button {
-  min-width: 43px;
-  min-height: 44px;
-  padding: 4px 8px;
-  border: 1px solid #d8af8c;
-  border-bottom-width: 3px;
-  background: #342a3b;
-  color: #ffebc9;
-  font: 500 19px/1 var(--body);
+.start {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(#f6c47f, #d9974f);
+  box-shadow:
+    inset 0 1px 0 #fff6,
+    0 3px 0 #7a5126;
+  color: #201c28;
+  font: 700 13px/1.2 var(--body);
   touch-action: manipulation;
 }
 
-.controls .start {
-  background: #f1b872;
-  color: #201c28;
-  font: 700 13px/1.2 var(--body);
+.start:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7a5126;
 }
 
-.controls button:disabled {
-  color: #97868b;
-  border-color: #70606a;
-  background: #292433;
-}
-
-.controls button:enabled:hover {
-  background: #69444a;
-  color: #fff0cd;
-}
-
-.controls button:focus-visible {
+.start:focus-visible {
   outline: 2px solid #ffe6ac;
   outline-offset: 2px;
 }
