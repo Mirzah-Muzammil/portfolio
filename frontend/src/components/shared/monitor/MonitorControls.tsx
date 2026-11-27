@@ -79,8 +79,8 @@ export function MonitorControls() {
     let mounted = true;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const art = [
-      "/crt/room-5504.webp",
-      "/crt/room-light-5504.webp",
+      "/crt/desk.png",
+      "/crt/desk-glass-mask.svg",
       "/portfolio/wall-portrait.webp",
       "/portfolio/wall-group.webp",
     ].map((src) => {

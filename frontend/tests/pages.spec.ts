@@ -253,7 +253,7 @@ test("normal-motion camera and CRT use the reference timings", async ({
     .poll(async () =>
       Math.round((await page.locator(".screen").boundingBox())!.width),
     )
-    .toBe(543);
+    .toBe(346);
   await page.getByRole("button", { name: "Monitor power switch" }).click();
   expect(
     await page

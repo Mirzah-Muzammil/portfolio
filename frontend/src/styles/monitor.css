@@ -27,7 +27,7 @@
   inset: 0;
   isolation: isolate;
   background: #121215;
-  overflow: hidden;
+  overflow: clip;
 }
 .screen {
   position: absolute;
@@ -186,23 +186,23 @@
 /* One room coordinate system keeps the glass, prints and switches together. */
 :root {
   --portrait-focus-width: min(1160vw, 825dvh);
-  --group-focus-width: min(708vw, 885dvh);
-  --group-left: 0.1885;
-  --group-top: 0.416;
-  --group-width: 0.1185;
-  --near-width: max(100vw, 179.167vh, min(455.7132vh, 277.87188vw));
+  --group-focus-width: min(578vw, 742dvh);
+  --group-left: calc(471 / 612);
+  --group-top: calc(19 / 344);
+  --group-width: calc(90 / 612);
+  --near-width: calc(min(78vw, 125vh) * 612 / 147);
   --near-x: clamp(
     calc(100vw - var(--near-width)),
-    calc(50vw - var(--near-width) * 0.500636),
+    calc(50vw - var(--near-width) * (317.5 / 612)),
     0px
   );
   --near-y: clamp(
-    calc(100vh - var(--near-width) * 0.55814),
-    calc(50vh - var(--near-width) * 0.246276),
+    calc(100vh - var(--near-width) * (344 / 612)),
+    calc(50vh - var(--near-width) * (106 / 612)),
     0px
   );
-  --far-width: min(148vw, 215dvh);
-  --far-y: calc(100dvh - var(--far-width) * 0.508);
+  --far-width: min(100vw, 190dvh);
+  --far-y: calc((100dvh - var(--far-width) * 344 / 612) / 2);
   --goal-width: var(--near-width);
   --goal-x: var(--near-x);
   --goal-y: var(--near-y);
@@ -214,12 +214,12 @@
     (var(--scene-width) - var(--far-width)) /
       (var(--goal-width) - var(--far-width))
   );
-  --unit: calc(var(--scene-width) / 5504);
-  --scene-height: calc(var(--unit) * 3072);
-  --screen-x: calc(var(--scene-x) + var(--unit) * 1983);
-  --screen-y: calc(var(--scene-y) + var(--unit) * 812);
-  --screen-w: calc(var(--unit) * 1545);
-  --screen-h: calc(var(--unit) * 1087);
+  --unit: calc(var(--scene-width) / 612);
+  --scene-height: calc(var(--unit) * 344);
+  --screen-x: calc(var(--scene-x) + var(--unit) * 244);
+  --screen-y: calc(var(--scene-y) + var(--unit) * 51);
+  --screen-w: calc(var(--unit) * 147);
+  --screen-h: calc(var(--unit) * 110);
   transition-property: --scene-width, --scene-x, --scene-y;
   transition-duration: 0.95s;
   transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
@@ -232,8 +232,8 @@
 :root:is([data-camera="portrait"], [data-zoom-target="portrait"]) {
   --photo-width: var(--portrait-focus-width);
   --goal-width: var(--photo-width);
-  --goal-x: calc(50vw - var(--photo-width) * 0.274);
-  --goal-y: calc(50dvh - var(--photo-width) * 0.1802);
+  --goal-x: calc(50vw - var(--photo-width) * (437 / 612));
+  --goal-y: calc(50dvh - var(--photo-width) * ((13 + 40 * 2 / 3) / 612));
 }
 :root:is([data-camera="group"], [data-zoom-target="group"]) {
   --photo-width: var(--group-focus-width);
@@ -243,7 +243,7 @@
   );
   --goal-y: calc(
     50dvh - var(--photo-width) *
-      (var(--group-top) * 3072 / 5504 + var(--group-width) / 3)
+      (var(--group-top) * 344 / 612 + var(--group-width) / 3)
   );
 }
 :root[data-intro="start"] {
@@ -262,27 +262,30 @@
   top: 0;
   left: 0;
   width: 5504px;
-  height: 3072px;
+  height: calc(5504px * 344 / 612);
   transform-origin: top left;
   transform: translate(var(--scene-x), var(--scene-y))
     scale(calc(var(--scene-width) / 5504px));
   background-size: 100% 100%;
   z-index: 7;
 }
-.room-art {
-  background-image: url("/crt/room-5504.webp");
+.room-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/crt/desk.png") center / 100% 100% no-repeat;
+  mask: url("/crt/desk-glass-mask.svg") center / 100% 100%;
 }
 .room-light {
   z-index: 8;
-  background-image: url("/crt/room-light-5504.webp");
-  opacity: 0.56;
+  opacity: 0;
 }
 .tv-target {
   position: absolute;
-  left: 33.5%;
-  top: 22%;
-  width: 33%;
-  height: 48%;
+  left: 37.35%;
+  top: 10.75%;
+  width: 28.6%;
+  height: 44.8%;
   border-radius: 3%;
 }
 .room-art button:enabled {
@@ -304,7 +307,7 @@
   .screen-content {
     zoom: calc(var(--screen-w) / 1120px);
     width: 1120px;
-    height: 788px;
+    height: calc(1120px * 110 / 147);
   }
   .bezel {
     display: none;
@@ -346,22 +349,22 @@
     position: absolute;
     display: block;
     z-index: 8;
-    top: calc(var(--scene-y) + var(--unit) * 2069);
+    top: calc(var(--scene-y) + var(--unit) * 178.7);
     transform: translate(-50%, -50%);
   }
   .physical-power {
-    left: calc(var(--scene-x) + var(--unit) * 3544);
-    width: calc(var(--unit) * 76);
-    height: calc(var(--unit) * 36);
+    left: calc(var(--scene-x) + var(--unit) * 376.7);
+    width: calc(var(--unit) * 11);
+    height: calc(var(--unit) * 8);
     border-radius: 4px;
   }
   .physical-power:hover {
     background: #ffffff1f;
   }
   .physical-led {
-    left: calc(var(--scene-x) + var(--unit) * 3612);
-    width: max(4px, calc(var(--unit) * 10));
-    height: max(4px, calc(var(--unit) * 10));
+    left: calc(var(--scene-x) + var(--unit) * 354.5);
+    width: max(4px, calc(var(--unit) * 1.2));
+    height: max(4px, calc(var(--unit) * 1.2));
   }
   .case-power {
     right: auto;
@@ -376,7 +379,7 @@
     .case-power {
       --physical-visible: clamp(
         0,
-        calc((100vh - var(--scene-y) - var(--unit) * 2109) / 1px),
+        calc((100vh - var(--scene-y) - var(--unit) * 185) / 1px),
         1
       );
       opacity: calc(1 - var(--physical-visible));
@@ -404,20 +407,10 @@
 @media not all and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
   .bezel {
     inset: 0;
-    border: 0;
+    border: var(--screen-inset) solid transparent;
+    border-image: url("/crt/desk-bezel.png") 17 15 33 17 stretch;
     border-radius: 0;
     box-shadow: none;
-    background: center/100% 100% no-repeat url("/crt/bezel-portrait.svg");
-  }
-  @media (max-width: 809px) {
-    .bezel {
-      background-image: url("/crt/bezel-tablet.svg");
-    }
-  }
-  @media (max-width: 599px) {
-    .bezel {
-      background-image: url("/crt/bezel-phone.svg");
-    }
   }
 }
 [data-power="off"] .screen-content {
@@ -561,9 +554,9 @@
 }
 .portrait-print {
   --focus-width: var(--portrait-focus-width);
-  left: 24.1%;
-  top: 24.4%;
-  width: 6.6%;
+  left: calc(417 / 612 * 100%);
+  top: calc(13 / 344 * 100%);
+  width: calc(40 / 612 * 100%);
   aspect-ratio: 3 / 4;
   transform: rotate(-0.7deg);
 }
@@ -606,16 +599,16 @@
 }
 @media not all and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
   :root {
-    --near-width: max(360vw, 508dvh);
-    --near-x: calc(50vw - var(--near-width) * 0.500636);
-    --near-y: calc(50dvh - var(--near-width) * 0.246276);
-    --far-y: calc((100dvh - var(--far-width) * 0.55814) / 2);
+    --near-width: max(420vw, 558dvh);
+    --near-x: calc(50vw - var(--near-width) * (317.5 / 612));
+    --near-y: calc(50dvh - var(--near-width) * (106 / 612));
+    --far-y: calc((100dvh - var(--far-width) * (344 / 612)) / 2);
   }
   :root:not([data-scene]) :is(.room-art, .room-light) {
     visibility: hidden;
   }
   [data-scene] :is(.room-art, .room-light) {
-    clip-path: inset(7% 0 9%);
+    clip-path: inset(0);
   }
   [data-scene] :is(.bezel, .case-power) {
     visibility: hidden;
@@ -659,7 +652,7 @@
   :root[data-camera="room"] .compact-camera {
     bottom: max(
       10px,
-      calc((100dvh - var(--far-width) * 0.55814 * 0.82) / 2 - 52px)
+      calc((100dvh - var(--far-width) * (344 / 612)) / 2 - 52px)
     );
     left: 50%;
     transform: translateX(-50%);
@@ -696,10 +689,10 @@
 :root[data-light="night"] .room-light {
   opacity: 1;
   background-image:
-    radial-gradient(ellipse 19% 25% at 18% 51%, #ffc48a29, transparent),
+    radial-gradient(ellipse 22% 23% at 48% 57%, #ffc48a29, transparent),
     radial-gradient(ellipse 26% 20% at 50% 77%, #f8b66924, transparent),
     linear-gradient(95deg, #14223742, transparent 42%, #0b182eb3);
-  mask: url("/crt/room-5504.webp") center / 100% 100%;
+  mask: url("/crt/desk-glass-mask.svg") center / 100% 100%;
 }
 :root[data-light="night"]:is([data-camera="portrait"], [data-camera="group"])
   .room-art {
@@ -780,10 +773,10 @@
 }
 .disk-slot {
   position: absolute;
-  left: 78.12%;
-  top: 60.6%;
-  width: 6.9%;
-  height: 5%;
+  left: calc(317 / 612 * 100%);
+  top: calc(206 / 344 * 100%);
+  width: calc(79 / 612 * 100%);
+  height: calc(21 / 344 * 100%);
 }
 .room-art .drive-button:enabled,
 .room-art .disk-travel:enabled {
