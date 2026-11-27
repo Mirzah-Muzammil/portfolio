@@ -1,5 +1,5 @@
 .game {
-  width: 100%;
+  width: min(100%, 100cqw);
   min-width: 0;
   container-type: inline-size;
   color: #f0e1c8;
@@ -9,7 +9,10 @@
 }
 .cabinet {
   display: grid;
-  grid-template-columns: minmax(0, 176px) minmax(0, 134px);
+  /* The well is twice as tall as wide; the keypad and hint sit below it. */
+  grid-template-columns:
+    minmax(0, clamp(150px, calc((100cqh - 270px) / 2), 300px))
+    minmax(0, 134px);
   gap: clamp(12px, 4cqw, 32px);
   justify-content: center;
   align-items: start;

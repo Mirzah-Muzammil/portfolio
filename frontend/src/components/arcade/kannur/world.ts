@@ -21,6 +21,8 @@ export type MapData = {
   nodes: number[];
   edges: [number, number, number, number, number[]][];
   places: Place[];
+  // Real bus stops: [road junction, name ("" when OpenStreetMap has none)].
+  busStops: [number, string][];
 };
 
 // Metres per screen pixel, and the size of one cached map tile.
@@ -85,6 +87,7 @@ export class World {
     { canvas: HTMLCanvasElement; kind: Uint8Array }
   >();
   private links: Map<number, { to: number; len: number; line: number[] }[]>;
+  stops: Map<number, string>;
 
   constructor(data: MapData) {
     this.data = data;
@@ -100,6 +103,7 @@ export class World {
     this.rails = data.railways.map((r) => path(r, false));
     this.roads = [[], [], [], []];
     this.links = new Map();
+    this.stops = new Map(data.busStops);
     for (const [a, b, cls, len, line] of data.edges) {
       this.roads[cls].push(path(line, false));
       const back: number[] = [];
@@ -142,18 +146,28 @@ export class World {
         }
       }
     }
-    const legs: number[][] = [];
+    const legs: { line: number[]; end: number }[] = [];
     for (let n = to; n !== from;) {
       const step = prev.get(n);
       if (!step) return null;
-      legs.unshift(step.line);
+      legs.unshift({ line: step.line, end: n });
       n = step.from;
     }
+    // The points to drive through, and how far along each bus stop falls.
     const points: { x: number; y: number }[] = [];
-    for (const line of legs)
-      for (let i = 0; i < line.length; i += 2)
-        points.push({ x: line[i], y: line[i + 1] });
-    return { points, length: dist.get(to) ?? 0 };
+    const halts: { at: number; name: string }[] = [];
+    let along = 0;
+    for (const { line, end } of legs) {
+      for (let i = 0; i < line.length; i += 2) {
+        const p = { x: line[i], y: line[i + 1] };
+        const last = points.at(-1);
+        if (last) along += Math.hypot(p.x - last.x, p.y - last.y);
+        points.push(p);
+      }
+      const name = this.stops.get(end);
+      if (name !== undefined && end !== to) halts.push({ at: along, name });
+    }
+    return { points, halts, length: dist.get(to) ?? 0 };
   }
 
   private tile(tx: number, ty: number) {

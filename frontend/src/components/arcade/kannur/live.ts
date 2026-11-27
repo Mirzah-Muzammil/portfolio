@@ -3,6 +3,8 @@
 // Without them, tabs in the same browser still see each other, which keeps
 // local testing honest. Nothing is stored: positions and chat only fly past.
 
+import type { Proof } from "./owner";
+
 export type Visitor = {
   id: string;
   name: string;
@@ -10,10 +12,13 @@ export type Visitor = {
   x: number;
   y: number;
   riding: boolean;
+  // Only Mirzah's devices send this; others check it before trusting it.
+  owner?: Proof;
 };
 export type Message =
   | { type: "pos"; from: Visitor }
-  | { type: "chat"; from: Visitor; text: string }
+  // A message to everyone, or to one person when "to" is set.
+  | { type: "chat"; from: Visitor; text: string; to?: string }
   | { type: "bye"; id: string };
 
 export type Live = {

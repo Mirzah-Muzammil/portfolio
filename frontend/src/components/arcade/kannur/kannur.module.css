@@ -1,36 +1,48 @@
+/* Mobile first: the map fills the whole game, with the controls over it the
+   way phone games do. Wider screens only get more room. */
 .game {
-  width: min(100%, 720px);
-  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
   color: #f4e6c8;
   text-shadow: none;
 }
 
 .view {
   position: relative;
+  flex: 1;
+  min-height: 320px;
   overflow: hidden;
   border: 2px solid #8e6f52;
   background: #24405f;
   outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .view:focus-visible {
   border-color: #f4c87c;
 }
 
-.canvas {
+.canvas,
+.names {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
+  height: 100%;
+}
+
+.canvas {
   image-rendering: pixelated;
 }
 
 .names {
-  position: absolute;
-  inset: 0;
   z-index: 1;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
 }
 
@@ -40,31 +52,66 @@
   left: 6px;
   right: 6px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
   pointer-events: none;
 }
 
 .hud span,
+.chatButton,
 .banner,
-.credit a {
-  font: 500 11px/1.4 var(--body);
+.toast {
+  font: 500 12px/1.4 var(--body);
 }
 
 .hud span {
-  padding: 2px 7px;
+  padding: 3px 8px;
   background: #151824d9;
 }
 
 .hud b {
-  font: 400 16px/1 var(--display);
+  font: 400 17px/1 var(--display);
   color: #f2c14e;
+}
+
+.star {
+  color: #f2c14e;
+}
+
+.game .chatButton {
+  position: relative;
+  margin-left: auto;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: #151824e6;
+  box-shadow: inset 0 0 0 1px #f4e6c84d;
+  color: #f4e6c8;
+  pointer-events: auto;
+}
+
+.chatButton i {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #e2553f;
+  color: #fff;
+  font: 700 11px/18px var(--body);
+  font-style: normal;
+  text-align: center;
 }
 
 .mini {
   position: absolute;
+  top: 44px;
   right: 6px;
-  bottom: 6px;
-  width: 84px;
+  width: 72px;
   height: auto;
   border: 1px solid #f4e6c866;
   image-rendering: pixelated;
@@ -73,53 +120,119 @@
 
 .bubble {
   position: absolute;
-  max-width: 45%;
-  padding: 3px 7px;
+  max-width: 55%;
+  padding: 3px 8px;
   transform: translate(-50%, -100%);
-  border-radius: 6px;
+  border-radius: 7px;
   background: #fff8e6;
   color: #1b1d26;
-  font: 500 11px/1.3 var(--body);
+  font: 500 12px/1.3 var(--body);
   pointer-events: none;
+}
+
+.toast {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  translate: -50% 0;
+  max-width: calc(100% - 100px);
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: #f2c14e;
+  color: #1b1d26;
+  font-weight: 700;
+  text-align: center;
 }
 
 .banner {
   position: absolute;
-  left: 6px;
-  bottom: 6px;
-  max-width: calc(100% - 110px);
+  left: 50%;
+  bottom: 186px;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 16px);
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 6px 10px;
-  padding: 5px 9px;
-  background: #151824e6;
-  border-left: 3px solid #f2c14e;
+  padding: 0;
+  text-align: center;
+}
+
+.banner:not(:empty) {
+  padding: 6px 10px;
+  background: #151824eb;
+  border-bottom: 2px solid #f2c14e;
+}
+
+/* The keypad sits over the bottom of the map: walking keys on the left, the
+   use key on the right, where thumbs rest. */
+.controls {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.controls > div {
+  pointer-events: auto;
+}
+
+.controls button {
+  opacity: 0.92;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.pad {
+  grid-template:
+    ". up ." 50px
+    "left . right" 50px
+    ". down ." 50px / 50px 50px 50px;
+  gap: 4px;
+}
+
+.use {
+  grid-template: "centre" 64px / 64px;
+}
+
+.use button {
+  border-radius: 50%;
+  font-size: 22px;
 }
 
 .intro,
 .panel,
-.card {
+.card,
+.chat {
   position: absolute;
+  z-index: 3;
   display: grid;
   gap: 8px;
-  align-content: center;
   padding: 14px 16px;
-  background: #151824f2;
-  font: 400 12px/1.45 var(--body);
+  background: #151824f5;
+  font: 400 13px/1.45 var(--body);
 }
 
 .intro {
   inset: 0;
+  align-content: center;
   justify-items: start;
-  background: #151824e0;
+  background: #151824e6;
 }
 
 .intro strong,
 .panel strong,
 .card strong {
   color: #f2c14e;
-  font: 400 26px/1 var(--display);
+  font: 400 28px/1 var(--display);
 }
 
 .intro span {
@@ -132,18 +245,19 @@
 }
 
 .intro input,
-.chat input {
+.say input {
   min-width: 0;
-  padding: 6px 8px;
+  padding: 8px 10px;
   border: 1px solid #8e6f52;
   background: #0f1118;
   color: #f4e6c8;
-  font: 500 14px/1.2 var(--body);
+  font: 500 16px/1.2 var(--body);
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .panel {
-  inset: 8px 8px 8px auto;
-  width: min(260px, calc(100% - 16px));
+  inset: 8px;
   align-content: start;
   overflow: auto;
 }
@@ -163,25 +277,108 @@
 
 .card {
   left: 8px;
-  top: 34px;
-  width: min(260px, calc(100% - 16px));
+  right: 8px;
+  top: 40px;
   border-left: 3px solid #f2c14e;
 }
 
 .card strong {
-  font-size: 20px;
+  font-size: 22px;
+}
+
+/* Chat: a sheet from the bottom on phones, a side panel on wide screens. */
+.chat {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(60%, 420px);
+  grid-template-rows: auto 1fr auto;
+  padding: 8px;
+  border-top: 2px solid #f2c14e;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.game .tabs button {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #2b2f40;
+  box-shadow: none;
+  color: #f4e6c8;
+  font-weight: 500;
+}
+
+.game .tabs button[aria-selected="true"] {
+  background: #f2c14e;
+  color: #1b1d26;
+}
+
+.game .tabs .close {
+  margin-left: auto;
+}
+
+.log {
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 2px;
+  overflow-y: auto;
+  list-style: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.log li {
+  max-width: 85%;
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: #2b2f40;
+}
+
+.log li[data-mine="true"] {
+  justify-self: end;
+  background: #3d6f4a;
+}
+
+.log b {
+  color: #f2c14e;
+  font-weight: 700;
+}
+
+.log .empty {
+  max-width: none;
+  background: none;
+  color: #cbb8a8;
+}
+
+.say {
+  display: flex;
+  gap: 6px;
+}
+
+.say input {
+  flex: 1;
 }
 
 .game button:not([class*="key"]) {
   justify-self: start;
-  padding: 6px 10px;
+  padding: 7px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: linear-gradient(#f6c47f, #d9974f);
   box-shadow: 0 2px 0 #7a5126;
   color: #201c28;
-  font: 700 12px/1.2 var(--body);
+  font: 700 13px/1.2 var(--body);
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .panel li button {
@@ -207,34 +404,63 @@
   text-decoration: underline;
 }
 
-.chat {
-  display: flex;
-  gap: 6px;
-  margin: 8px 0 14px;
-}
-
-.chat input {
-  flex: 1;
-}
-
 .credit {
-  margin: 10px 0 0;
+  flex-shrink: 0;
+  margin: 6px 0 0;
   font-size: 10px;
   text-align: center;
   color: #cbb8a8;
 }
 
 .credit a {
-  font-size: 10px;
   text-decoration: underline;
+}
+
+@media (min-width: 700px) {
+  .mini {
+    width: 110px;
+  }
+  .chat {
+    left: auto;
+    top: 40px;
+    bottom: 8px;
+    right: 8px;
+    width: 320px;
+    height: auto;
+    border-top: 0;
+    border-left: 2px solid #f2c14e;
+  }
+  .card {
+    right: auto;
+    width: 300px;
+  }
+  .panel {
+    inset: 8px 8px 8px auto;
+    width: 300px;
+  }
+}
+
+/* With a keyboard and mouse the keypad can be smaller. */
+@media (hover: hover) and (pointer: fine) {
+  .pad {
+    grid-template:
+      ". up ." 40px
+      "left . right" 40px
+      ". down ." 40px / 40px 40px 40px;
+  }
+  .use {
+    grid-template: "centre" 52px / 52px;
+  }
+  .banner {
+    bottom: 150px;
+  }
 }
 
 .hud,
 .mini,
 .bubble,
+.toast,
 .banner,
-.intro,
-.panel,
-.card {
+.controls {
   z-index: 2;
 }

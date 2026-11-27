@@ -1,6 +1,6 @@
 // Builds public/kannur/map.json for the Kannur game from OpenStreetMap data.
 //   node scripts/build-kannur-map.mjs <dir>
-// <dir> holds the Overpass answers (roads, coast, water, rail, riverbanks .json); any that
+// <dir> holds the Overpass answers (roads, coast, water, rail, riverbanks, busstops .json); any that
 // are missing are downloaded. Map data © OpenStreetMap contributors, ODbL.
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -16,6 +16,7 @@ const QUERIES = {
   coast: `way(${BOX})[natural=coastline];out geom;`,
   water: `(way(${BOX})[waterway=river];way(${BOX})[natural=water][name];relation(${BOX})[natural=water][name];);out geom;`,
   rail: `way(${BOX})[railway=rail];out geom;`,
+  busstops: `(node(${BOX})[highway=bus_stop];node(${BOX})[public_transport=platform][bus=yes];node(${BOX})[amenity=bus_station];);out;`,
   riverbanks: `(way(${BOX})[natural=water][water~"^(river|lagoon|canal|oxbow)$"];relation(${BOX})[natural=water][water~"^(river|lagoon)$"];way(${BOX})[waterway=riverbank];relation(${BOX})[waterway=riverbank];);out geom;`,
 };
 const MIRRORS = [
@@ -119,8 +120,8 @@ function chain(ways) {
   return out;
 }
 
-const [roads, coast, named, rail, riverbanks] = await Promise.all(
-  ["roads", "coast", "water", "rail", "riverbanks"].map(load),
+const [roads, coast, named, rail, riverbanks, busstops] = await Promise.all(
+  ["roads", "coast", "water", "rail", "riverbanks", "busstops"].map(load),
 );
 const seenWater = new Set();
 const water = [...named, ...riverbanks].filter(
@@ -206,8 +207,63 @@ for (const start of links.keys()) {
   if (group.size > best.size) best = group;
 }
 edges = edges.filter(([a]) => best.has(a));
+
+// Real bus stops, placed exactly on their road: the road is split there, so a
+// bus can stop at it and you can board from it. Stops on both sides of the
+// same road become one.
+const lineLength = (line) => {
+  let len = 0;
+  for (let k = 1; k < line.length; k++) len += Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]);
+  return Math.round(len);
+};
+const stopNames = new Map();
+for (const s of busstops) {
+  if (s.lat === undefined) continue;
+  const x = px(s.lon), y = py(s.lat);
+  const name = (s.tags["name:en"] || s.tags.name || "").trim();
+  const near = [...stopNames.keys()].find((n) => Math.hypot(nodes[n * 2] - x, nodes[n * 2 + 1] - y) < 60);
+  if (near !== undefined) {
+    if (!stopNames.get(near) && /^[\x20-\x7e]+$/.test(name)) stopNames.set(near, name);
+    continue;
+  }
+  let pick = null;
+  edges.forEach((e, index) => {
+    const line = [];
+    for (let i = 0; i < e[4].length; i += 2) line.push([e[4][i], e[4][i + 1]]);
+    for (let k = 1; k < line.length; k++) {
+      const [ax, ay] = line[k - 1], [bx, by] = line[k];
+      const dx = bx - ax, dy = by - ay;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+      const qx = ax + dx * t, qy = ay + dy * t;
+      const d = Math.hypot(qx - x, qy - y);
+      if (d < 50 && (!pick || d < pick.d)) pick = { d, index, k, q: [Math.round(qx), Math.round(qy)], line };
+    }
+  });
+  if (!pick) continue;
+  const [a, b, cls] = edges[pick.index];
+  const ends = [[a, pick.line[0]], [b, pick.line.at(-1)]];
+  const end = ends.find(([, p]) => Math.hypot(p[0] - pick.q[0], p[1] - pick.q[1]) < 15);
+  let node;
+  if (end) node = end[0];
+  else {
+    node = nodes.length / 2;
+    nodes.push(...pick.q);
+    best.add(node);
+    const first = [...pick.line.slice(0, pick.k), pick.q];
+    const second = [pick.q, ...pick.line.slice(pick.k)];
+    edges.splice(pick.index, 1, [a, node, cls, lineLength(first), flat(first)], [node, b, cls, lineLength(second), flat(second)]);
+  }
+  if (!stopNames.has(node)) stopNames.set(node, /^[\x20-\x7e]+$/.test(name) ? name : "");
+}
+
 const nearestNode = (x, y) => {
   let pick = -1, dist = Infinity;
+  // A place's bus stops at the nearest real stop if there is one close by.
+  for (const n of stopNames.keys()) {
+    const d = Math.hypot(nodes[n * 2] - x, nodes[n * 2 + 1] - y);
+    if (d < dist) (dist = d), (pick = n);
+  }
+  if (dist < 600) return pick;
   for (const n of best) {
     const d = Math.hypot(nodes[n * 2] - x, nodes[n * 2 + 1] - y);
     if (d < dist) (dist = d), (pick = n);
@@ -256,7 +312,8 @@ const out = {
   nodes: keep.flatMap((n) => [nodes[n * 2], nodes[n * 2 + 1]]),
   edges: edges.map(([a, b, cls, len, line]) => [renumber.get(a), renumber.get(b), cls, len, line]),
   places: places.map((p) => ("stop" in p ? { ...p, stop: renumber.get(p.stop) } : p)),
+  busStops: [...stopNames].map(([n, name]) => [renumber.get(n), name]),
 };
 await mkdir("public/kannur", { recursive: true });
 await writeFile("public/kannur/map.json", JSON.stringify(out));
-console.log("map.json", JSON.stringify(out).length, "bytes,", out.edges.length, "roads,", out.places.length, "places");
+console.log("map.json", JSON.stringify(out).length, "bytes,", out.edges.length, "roads,", out.busStops.length, "bus stops,", out.places.length, "places");

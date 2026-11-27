@@ -1,0 +1,75 @@
+.admin {
+  display: grid;
+  gap: 12px;
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  font: 400 14px/1.5 var(--body);
+}
+
+.admin h1 {
+  margin: 0;
+  font: 400 32px/1 var(--display);
+  color: #f2c14e;
+}
+
+.admin p {
+  margin: 0;
+}
+
+.form {
+  display: grid;
+  gap: 10px;
+}
+
+.form label {
+  display: grid;
+  gap: 4px;
+}
+
+.form input {
+  padding: 9px 10px;
+  border: 1px solid #8e6f52;
+  background: #0f1118;
+  color: #f4e6c8;
+  font: 500 16px/1.2 var(--body);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.go {
+  justify-self: start;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(#f6c47f, #d9974f);
+  box-shadow: 0 2px 0 #7a5126;
+  color: #201c28;
+  font: 700 14px/1.2 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.go:disabled {
+  opacity: 0.6;
+}
+
+.quiet {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #d0c3b6;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.error {
+  min-height: 1.5em;
+  color: #ff9a85;
+}

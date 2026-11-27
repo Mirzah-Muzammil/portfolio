@@ -56,11 +56,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-@media (min-width: 810px) {
-  .app-window:has(.arcade-player):not(.maximized) {
-    inset: 26px 42px 78px 190px;
-  }
-}
 @media (max-width: 809px) {
   .arcade-library,
   .arcade-player {
@@ -93,5 +88,69 @@
   }
   .player-heading h1 {
     font-size: 35px;
+  }
+}
+
+/* Every game plays full screen: the taskbar steps aside, the window fills the
+   monitor and the game grows into it. */
+body:has(.arcade-player) .taskbar {
+  display: none;
+}
+.app-window:has(.arcade-player),
+.app-window:has(.arcade-player):not(.maximized) {
+  inset: 6px;
+  translate: 0 0;
+}
+.window-body:has(.arcade-player) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.arcade-player {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.arcade-player .player-heading {
+  margin-bottom: 6px;
+}
+.arcade-player .player-heading h1 {
+  font-size: 30px;
+}
+.game-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  container-type: size;
+}
+.game-stage:has(.kannur-trip) {
+  display: flex;
+  flex-direction: column;
+  place-items: stretch;
+  overflow: hidden;
+}
+@media (min-width: 810px) {
+  .arcade-player {
+    padding: 8px 12px 6px;
+  }
+}
+@media (max-width: 809px) {
+  .app-window:has(.arcade-player) {
+    inset: 4px;
+  }
+  .arcade-player {
+    padding: 4px 6px;
+  }
+  .arcade-player .player-heading {
+    margin: 2px 4px 4px;
+  }
+  .arcade-player .player-heading h1 {
+    font-size: 24px;
+  }
+  .arcade-player:has(.kannur-trip) .player-heading h1 {
+    display: none;
   }
 }

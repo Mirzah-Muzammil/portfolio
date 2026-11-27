@@ -1,7 +1,8 @@
 /* A pocket phone from the early 2000s: a backlit monochrome LCD and a keypad
    of chunky raised keys. */
 .game {
-  width: min(100%, 300px);
+  /* The handset is about 0.72 of its width tall, plus ~300px of keys. */
+  width: min(100cqw, max(260px, calc((100cqh - 300px) / 0.72)), 460px);
   margin-inline: auto;
   text-shadow: none;
 }

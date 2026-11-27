@@ -18,6 +18,11 @@
 }
 
 .pad button {
+  /* Keys are pressed and held, never selected or copied. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   border: 0;
   border-radius: 9px;
   background: linear-gradient(160deg, #eef1f4, #c3c9d0);

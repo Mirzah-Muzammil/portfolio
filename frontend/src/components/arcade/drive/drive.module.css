@@ -1,5 +1,6 @@
 .game {
-  width: 100%;
+  /* The road is twice as wide as tall, with the console below it. */
+  width: min(100cqw, max(300px, calc((100cqh - 175px) * 2)));
   min-width: 0;
   border: 2px solid #b68468;
   background: #181a2a;

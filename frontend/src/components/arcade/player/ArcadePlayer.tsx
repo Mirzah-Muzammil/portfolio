@@ -29,7 +29,9 @@ export function ArcadePlayer({ game }: { game: ArcadeGame }) {
             <Link href="/work">View my work</Link>
           </nav>
         </div>
-        <Game />
+        <div className="game-stage">
+          <Game />
+        </div>
       </section>
     </AppWindow>
   );
