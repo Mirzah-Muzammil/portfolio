@@ -185,6 +185,8 @@
 }
 /* One room coordinate system keeps the glass, prints and switches together. */
 :root {
+  --portrait-focus-width: min(1160vw, 825dvh);
+  --group-focus-width: min(708vw, 885dvh);
   --group-left: 0.1885;
   --group-top: 0.416;
   --group-width: 0.1185;
@@ -228,13 +230,13 @@
   --scene-y: var(--far-y);
 }
 :root:is([data-camera="portrait"], [data-zoom-target="portrait"]) {
-  --photo-width: min(1160vw, 825dvh);
+  --photo-width: var(--portrait-focus-width);
   --goal-width: var(--photo-width);
   --goal-x: calc(50vw - var(--photo-width) * 0.274);
   --goal-y: calc(50dvh - var(--photo-width) * 0.1802);
 }
 :root:is([data-camera="group"], [data-zoom-target="group"]) {
-  --photo-width: min(708vw, 885dvh);
+  --photo-width: var(--group-focus-width);
   --goal-width: var(--photo-width);
   --goal-x: calc(
     50vw - var(--photo-width) * (var(--group-left) + var(--group-width) / 2)
@@ -548,9 +550,17 @@
     calc(var(--unit) * -3) calc(var(--unit) * 4) calc(var(--unit) * 5) #281b1680,
     calc(var(--unit) * -9) calc(var(--unit) * 12) calc(var(--unit) * 16)
       #251c174d;
-  filter: blur(calc(var(--unit) * 1.8));
+  /* The focus follows the rendered camera distance, including interrupted moves. */
+  --focus: clamp(
+    0,
+    (var(--scene-width) - var(--far-width)) /
+      (var(--focus-width) - var(--far-width)),
+    1
+  );
+  filter: blur(calc(1.8px * (1 - var(--focus))));
 }
 .portrait-print {
+  --focus-width: var(--portrait-focus-width);
   left: 24.1%;
   top: 24.4%;
   width: 6.6%;
@@ -558,6 +568,7 @@
   transform: rotate(-0.7deg);
 }
 .group-print {
+  --focus-width: var(--group-focus-width);
   left: calc(var(--group-left) * 100%);
   top: calc(var(--group-top) * 100%);
   width: calc(var(--group-width) * 100%);
@@ -570,7 +581,10 @@
   width: 100%;
   height: 100%;
   background: center / cover;
-  filter: saturate(0.38) sepia(0.46) contrast(0.78) brightness(0.77);
+  filter: saturate(calc(0.38 + 0.48 * var(--focus)))
+    sepia(calc(0.46 - 0.34 * var(--focus)))
+    contrast(calc(0.78 + 0.16 * var(--focus)))
+    brightness(calc(0.77 + 0.18 * var(--focus)));
 }
 .portrait-print::before {
   background-image: url("/portfolio/wall-portrait.webp");
@@ -658,17 +672,6 @@
 .room-art .wall-photo[aria-pressed="true"] {
   cursor: zoom-out;
 }
-.wall-photo::before {
-  transition: filter 0.95s ease;
-}
-:root[data-camera="portrait"] .portrait-print,
-:root[data-camera="group"] .group-print {
-  filter: none;
-}
-:root[data-camera="portrait"] .portrait-print::before,
-:root[data-camera="group"] .group-print::before {
-  filter: saturate(0.86) sepia(0.12) contrast(0.94) brightness(0.95);
-}
 @media (prefers-reduced-motion: reduce) {
   .glass::before,
   .glass::after {
@@ -687,6 +690,7 @@
   background: #0b0e15;
 }
 :root[data-light="night"] .room-art {
+  transition: filter 0.95s cubic-bezier(0.65, 0, 0.35, 1);
   filter: brightness(0.55) saturate(0.64);
 }
 :root[data-light="night"] .room-light {

@@ -82,3 +82,41 @@ test("a cold load waits for the desktop font before revealing the room", async (
     await page.evaluate(() => document.fonts.check('400 16px "Jersey 10"')),
   ).toBe(true);
 });
+
+test("zoom out keeps the first frame sharp and softens each print with distance", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-scene", "");
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  for (const label of ["View framed portrait", "View framed group photo"]) {
+    const photo = page.getByRole("button", { name: label });
+    await photo.click();
+    await expect(photo).toHaveCSS("filter", "blur(0px)");
+    const samples = await photo.evaluate(async (frame) => {
+      const sample = () => ({
+        width: frame.getBoundingClientRect().width,
+        blur: Number.parseFloat(getComputedStyle(frame).filter.slice(5)),
+      });
+      document
+        .querySelector<HTMLButtonElement>('[aria-label="Zoom out"]')!
+        .click();
+      const values = [sample()];
+      const start = performance.now();
+      while (performance.now() - start < 1100) {
+        await new Promise(requestAnimationFrame);
+        values.push(sample());
+      }
+      return values;
+    });
+    expect(samples[0].blur).toBeLessThan(0.03);
+    const last = samples[samples.length - 1];
+    expect(last.blur).toBeCloseTo(1.8, 2);
+    const mid = samples.find((s) => s.blur > 0.25 && s.blur < 1.55);
+    expect(mid).toBeDefined();
+    const distance =
+      (samples[0].width - mid!.width) / (samples[0].width - last.width);
+    expect(mid!.blur).toBeCloseTo(distance * 1.8, 1);
+  }
+});
