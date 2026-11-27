@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { gotoScreen } from "./helpers";
 
 test.use({ timezoneId: "Asia/Kolkata" });
 
@@ -6,7 +7,7 @@ test("the room light and audio follow the local clock and keep the mute setting"
   page,
 }) => {
   await page.clock.install({ time: new Date("2026-11-27T17:59:30+05:30") });
-  await page.goto("/");
+  await gotoScreen(page);
   const room = page.locator("html");
   const audio = page.locator("audio");
   await expect(room).toHaveAttribute("data-light", "day");
@@ -27,6 +28,9 @@ test("the room light and audio follow the local clock and keep the mute setting"
   await expect(sound).toHaveAttribute("aria-pressed", "false");
   await page.reload();
   await expect(audio).toHaveAttribute("src", "/audio/night.mp3");
+  await page
+    .getByRole("button", { name: "Move closer to the TV" })
+    .dispatchEvent("click");
   await page
     .getByRole("navigation", { name: "Desktop shortcuts" })
     .getByRole("link", { name: "About me" })

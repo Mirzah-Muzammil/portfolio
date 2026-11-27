@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { getPortfolio } from "../src/lib/api/portfolio";
+import { gotoScreen } from "./helpers";
 const data = getPortfolio();
 
 async function order(page: Page, selectors: string[]) {
@@ -112,7 +113,7 @@ test("contact shows supplied recipient, fields and editable email draft", async 
 test("Experience opens from the desktop and lists the roles from the CV", async ({
   page,
 }) => {
-  await page.goto("/");
+  await gotoScreen(page);
   await page
     .getByRole("navigation", { name: "Desktop shortcuts" })
     .getByRole("link", { name: "Experience" })
@@ -160,7 +161,7 @@ for (const project of data.projects)
 test("monitor power, keyboard wake, camera and ambient audio", async ({
   page,
 }) => {
-  await page.goto("/");
+  await gotoScreen(page);
   await page.locator(".case-power button").click();
   await expect(page.locator(".screen-content")).toHaveAttribute("inert", "");
   await page.keyboard.press("k");
@@ -178,6 +179,9 @@ test("monitor power, keyboard wake, camera and ambient audio", async ({
   await page.locator(".sound").click();
   await expect(page.locator(".sound")).toHaveAttribute("aria-pressed", "false");
   await page.reload();
+  await page
+    .getByRole("button", { name: "Move closer to the TV" })
+    .dispatchEvent("click");
   await page.locator(".sound").click();
   await expect(page.locator(".sound")).toHaveAttribute("aria-pressed", "true");
 });
@@ -189,7 +193,7 @@ for (const [width, height] of [
 ]) {
   test("responsive shortcuts and navigation at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
+    await gotoScreen(page);
     for (const selector of [".shortcut", ".sound", ".clock"]) {
       for (const item of await page.locator(selector).all()) {
         const rect = await item.boundingBox();
@@ -227,33 +231,39 @@ test("drag, double-click maximize and restore a title bar", async ({
   await bar.dblclick({ position: { x: 60, y: 15 } });
   expect((await bar.boundingBox())!.x).toBeCloseTo(moved.x, 0);
 });
-test("normal-motion camera and CRT use the reference timings", async ({
+test("the eyes open on the room and the camera moves only when asked", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-intro", "running", {
-    timeout: 6000,
-  });
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-eyes", "opening", { timeout: 6000 });
+  await expect(root).toHaveAttribute("data-camera", "room");
+  await expect(root).not.toHaveAttribute("data-eyes", { timeout: 6000 });
+  // Waking up does not fly to the monitor.
+  await expect(root).toHaveAttribute("data-camera", "room");
+  expect(Math.round((await page.locator(".screen").boundingBox())!.width)).toBe(
+    489,
+  );
+  await page.getByRole("button", { name: "Move closer to the TV" }).click();
   expect(
-    await page
-      .locator("html")
-      .evaluate((e) => getComputedStyle(e).transitionDuration),
-  ).toContain("2.4s");
-  await page.waitForTimeout(2500);
-  const close = (await page.locator(".screen").boundingBox())!;
-  expect(close.width).toBeCloseTo(1123, 0);
-  await page.getByRole("button", { name: "Zoom out" }).click();
-  expect(
-    await page
-      .locator("html")
-      .evaluate((e) => getComputedStyle(e).transitionDuration),
+    await root.evaluate((e) => getComputedStyle(e).transitionDuration),
   ).toContain("0.95s");
   await expect
     .poll(async () =>
       Math.round((await page.locator(".screen").boundingBox())!.width),
     )
-    .toBe(543);
+    .toBe(1123);
+  expect((await page.locator(".screen").boundingBox())!.height).toBeCloseTo(
+    790,
+    0,
+  );
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  await expect
+    .poll(async () =>
+      Math.round((await page.locator(".screen").boundingBox())!.width),
+    )
+    .toBe(489);
   await page.getByRole("button", { name: "Monitor power switch" }).click();
   expect(
     await page

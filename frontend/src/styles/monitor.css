@@ -27,7 +27,7 @@
   inset: 0;
   isolation: isolate;
   background: #121215;
-  overflow: hidden;
+  overflow: clip;
 }
 .screen {
   position: absolute;
@@ -190,19 +190,19 @@
   --group-left: 0.1885;
   --group-top: 0.416;
   --group-width: 0.1185;
-  --near-width: max(100vw, 179.167vh, min(455.7132vh, 277.87188vw));
+  --near-width: max(100vw, 199.074vh, min(506.348vh, 308.747vw));
   --near-x: clamp(
     calc(100vw - var(--near-width)),
-    calc(50vw - var(--near-width) * 0.500636),
+    calc(50vw - var(--near-width) * 0.500703),
     0px
   );
   --near-y: clamp(
-    calc(100vh - var(--near-width) * 0.55814),
-    calc(50vh - var(--near-width) * 0.246276),
+    calc(100vh - var(--near-width) * 0.5584),
+    calc(50vh - var(--near-width) * 0.219413),
     0px
   );
   --far-width: min(148vw, 215dvh);
-  --far-y: calc(100dvh - var(--far-width) * 0.508);
+  --far-y: calc(100dvh - var(--far-width) * 0.523);
   --goal-width: var(--near-width);
   --goal-x: var(--near-x);
   --goal-y: var(--near-y);
@@ -214,12 +214,12 @@
     (var(--scene-width) - var(--far-width)) /
       (var(--goal-width) - var(--far-width))
   );
-  --unit: calc(var(--scene-width) / 5504);
-  --scene-height: calc(var(--unit) * 3072);
-  --screen-x: calc(var(--scene-x) + var(--unit) * 1983);
-  --screen-y: calc(var(--scene-y) + var(--unit) * 812);
-  --screen-w: calc(var(--unit) * 1545);
-  --screen-h: calc(var(--unit) * 1087);
+  --unit: calc(var(--scene-width) / 1678);
+  --scene-height: calc(var(--unit) * 937);
+  --screen-x: calc(var(--scene-x) + var(--unit) * 628.22);
+  --screen-y: calc(var(--scene-y) + var(--unit) * 219.05);
+  --screen-w: calc(var(--unit) * 423.92);
+  --screen-h: calc(var(--unit) * 298.25);
   transition-property: --scene-width, --scene-x, --scene-y;
   transition-duration: 0.95s;
   transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
@@ -243,7 +243,7 @@
   );
   --goal-y: calc(
     50dvh - var(--photo-width) *
-      (var(--group-top) * 3072 / 5504 + var(--group-width) / 3)
+      (var(--group-top) * 937 / 1678 + var(--group-width) / 3)
   );
 }
 :root[data-intro="start"] {
@@ -258,38 +258,38 @@
 .room-art,
 .room-light {
   /* Transform the same photograph through every move. Frame sizes are in original image pixels. */
-  --unit: 1px;
   top: 0;
   left: 0;
-  width: 5504px;
-  height: 3072px;
+  width: 1678px;
+  height: 937px;
   transform-origin: top left;
   transform: translate(var(--scene-x), var(--scene-y))
-    scale(calc(var(--scene-width) / 5504px));
+    scale(calc(var(--scene-width) / 1678px));
   background-size: 100% 100%;
   z-index: 7;
 }
 .room-art {
-  background-image: url("/crt/room-5504.webp");
+  background-image: url("/crt/workstation.webp");
 }
 .room-light {
   z-index: 8;
-  background-image: url("/crt/room-light-5504.webp");
+  /* Window light reflected on the CRT glass, carried over from the original room. */
+  background-image: url("/crt/workstation-light.webp");
   opacity: 0.56;
 }
 .tv-target {
   position: absolute;
-  left: 33.5%;
-  top: 22%;
-  width: 33%;
-  height: 48%;
+  left: 35.08%;
+  top: 19.83%;
+  width: 30.15%;
+  height: 42.3%;
   border-radius: 3%;
 }
-.room-art button:enabled {
+:is(.room-art, .wall-photos) button:enabled {
   pointer-events: auto;
   cursor: zoom-in;
 }
-.room-art button:disabled {
+:is(.room-art, .wall-photos) button:disabled {
   pointer-events: none;
 }
 :root:is([data-camera="group"], [data-camera="portrait"]) .tube-overlay {
@@ -346,22 +346,22 @@
     position: absolute;
     display: block;
     z-index: 8;
-    top: calc(var(--scene-y) + var(--unit) * 2069);
+    top: calc(var(--scene-y) + var(--unit) * 563.97);
     transform: translate(-50%, -50%);
   }
   .physical-power {
-    left: calc(var(--scene-x) + var(--unit) * 3544);
-    width: calc(var(--unit) * 76);
-    height: calc(var(--unit) * 36);
+    left: calc(var(--scene-x) + var(--unit) * 1056.58);
+    width: calc(var(--unit) * 21.6);
+    height: calc(var(--unit) * 10.8);
     border-radius: 4px;
   }
   .physical-power:hover {
     background: #ffffff1f;
   }
   .physical-led {
-    left: calc(var(--scene-x) + var(--unit) * 3612);
-    width: max(4px, calc(var(--unit) * 10));
-    height: max(4px, calc(var(--unit) * 10));
+    left: calc(var(--scene-x) + var(--unit) * 1075.21);
+    width: max(2px, calc(var(--unit) * 2));
+    height: max(2px, calc(var(--unit) * 2));
   }
   .case-power {
     right: auto;
@@ -376,7 +376,7 @@
     .case-power {
       --physical-visible: clamp(
         0,
-        calc((100vh - var(--scene-y) - var(--unit) * 2109) / 1px),
+        calc((100vh - var(--scene-y) - var(--unit) * 574.95) / 1px),
         1
       );
       opacity: calc(1 - var(--physical-visible));
@@ -404,20 +404,10 @@
 @media not all and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
   .bezel {
     inset: 0;
-    border: 0;
+    border: var(--screen-inset) solid transparent;
+    border-image: url("/crt/workstation-bezel.webp") 64 66 101 66 stretch;
     border-radius: 0;
     box-shadow: none;
-    background: center/100% 100% no-repeat url("/crt/bezel-portrait.svg");
-  }
-  @media (max-width: 809px) {
-    .bezel {
-      background-image: url("/crt/bezel-tablet.svg");
-    }
-  }
-  @media (max-width: 599px) {
-    .bezel {
-      background-image: url("/crt/bezel-phone.svg");
-    }
   }
 }
 [data-power="off"] .screen-content {
@@ -538,7 +528,17 @@
   background: var(--paper);
 }
 
+.wall-photos {
+  position: absolute;
+  left: var(--scene-x);
+  top: var(--scene-y);
+  width: var(--scene-width);
+  height: var(--scene-height);
+  z-index: 7;
+  pointer-events: none;
+}
 .wall-photo {
+  --unit: calc(var(--scene-width) / 5504);
   position: absolute;
   box-sizing: border-box;
   border: calc(var(--unit) * 13) solid;
@@ -557,7 +557,7 @@
       (var(--focus-width) - var(--far-width)),
     1
   );
-  filter: blur(calc(1.8px * (1 - var(--focus))));
+  filter: blur(calc(0.9px * (1 - var(--focus))));
 }
 .portrait-print {
   --focus-width: var(--portrait-focus-width);
@@ -581,10 +581,10 @@
   width: 100%;
   height: 100%;
   background: center / cover;
-  filter: saturate(calc(0.38 + 0.48 * var(--focus)))
-    sepia(calc(0.46 - 0.34 * var(--focus)))
-    contrast(calc(0.78 + 0.16 * var(--focus)))
-    brightness(calc(0.77 + 0.18 * var(--focus)));
+  filter: saturate(calc(0.6 + 0.25 * var(--focus)))
+    sepia(calc(0.34 - 0.18 * var(--focus)))
+    contrast(calc(0.88 + 0.07 * var(--focus)))
+    brightness(calc(0.78 + 0.12 * var(--focus)));
 }
 .portrait-print::before {
   background-image: url("/portfolio/wall-portrait.webp");
@@ -606,15 +606,15 @@
 }
 @media not all and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
   :root {
-    --near-width: max(360vw, 508dvh);
-    --near-x: calc(50vw - var(--near-width) * 0.500636);
-    --near-y: calc(50dvh - var(--near-width) * 0.246276);
-    --far-y: calc((100dvh - var(--far-width) * 0.55814) / 2);
+    --near-width: max(400vw, 564.44dvh);
+    --near-x: calc(50vw - var(--near-width) * 0.500703);
+    --near-y: calc(50dvh - var(--near-width) * 0.219413);
+    --far-y: calc((100dvh - var(--far-width) * 0.5584) / 2);
   }
-  :root:not([data-scene]) :is(.room-art, .room-light) {
+  :root:not([data-scene]) :is(.room-art, .room-light, .wall-photos) {
     visibility: hidden;
   }
-  [data-scene] :is(.room-art, .room-light) {
+  [data-scene] :is(.room-art, .room-light, .wall-photos) {
     clip-path: inset(7% 0 9%);
   }
   [data-scene] :is(.bezel, .case-power) {
@@ -659,7 +659,7 @@
   :root[data-camera="room"] .compact-camera {
     bottom: max(
       10px,
-      calc((100dvh - var(--far-width) * 0.55814 * 0.82) / 2 - 52px)
+      calc((100dvh - var(--far-width) * 0.5584 * 0.82) / 2 - 52px)
     );
     left: 50%;
     transform: translateX(-50%);
@@ -669,7 +669,7 @@
     white-space: nowrap;
   }
 }
-.room-art .wall-photo[aria-pressed="true"] {
+.wall-photo[aria-pressed="true"] {
   cursor: zoom-out;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -689,7 +689,7 @@
 :root[data-light="night"] .monitor {
   background: #0b0e15;
 }
-:root[data-light="night"] .room-art {
+:root[data-light="night"] :is(.room-art, .wall-photos) {
   transition: filter 0.95s cubic-bezier(0.65, 0, 0.35, 1);
   filter: brightness(0.55) saturate(0.64);
 }
@@ -699,10 +699,10 @@
     radial-gradient(ellipse 19% 25% at 18% 51%, #ffc48a29, transparent),
     radial-gradient(ellipse 26% 20% at 50% 77%, #f8b66924, transparent),
     linear-gradient(95deg, #14223742, transparent 42%, #0b182eb3);
-  mask: url("/crt/room-5504.webp") center / 100% 100%;
+  mask: url("/crt/workstation.webp") center / 100% 100%;
 }
 :root[data-light="night"]:is([data-camera="portrait"], [data-camera="group"])
-  .room-art {
+  :is(.room-art, .wall-photos) {
   filter: brightness(0.82) saturate(0.85);
 }
 
@@ -780,9 +780,9 @@
 }
 .disk-slot {
   position: absolute;
-  left: 78.12%;
-  top: 60.6%;
-  width: 6.9%;
+  left: 54.5%;
+  top: 70.8%;
+  width: 10.6%;
   height: 5%;
 }
 .room-art .drive-button:enabled,
@@ -798,27 +798,15 @@
 .disk-slot[data-disk="out"] .drive-button {
   height: 46%;
 }
-.drive-mouth,
 .disk-travel,
 .drive-light {
   position: absolute;
   pointer-events: none;
 }
-.drive-mouth {
-  top: 44%;
-  left: 15%;
-  width: 68%;
-  height: 6%;
-  border-radius: 3px;
-  background: #0e0d0c;
-  box-shadow:
-    inset 0 2px 2px #000,
-    0 2px 1px #a798722e;
-}
 .disk-travel {
   top: 47%;
-  left: 16%;
-  width: 66%;
+  left: 11%;
+  width: 59%;
   height: 72%;
   transform-origin: 50% 0;
   transform: scaleY(0) skewX(-16deg);
@@ -888,5 +876,63 @@
   }
   100% {
     background: #51452e;
+  }
+}
+
+.room-art .desk-radio {
+  position: absolute;
+  left: 65.5%;
+  top: 57.8%;
+  width: 18.4%;
+  height: 21.3%;
+}
+.radio-body,
+.radio-knob {
+  position: absolute;
+}
+.radio-body {
+  inset: 0;
+}
+.radio-knob {
+  left: 80.5%;
+  width: 13%;
+  height: 22%;
+  border-radius: 50%;
+}
+.radio-tune {
+  top: 14%;
+}
+.radio-mute {
+  top: 43%;
+}
+.desk-radio button:enabled {
+  cursor: pointer;
+}
+.radio-knob:enabled:hover,
+.radio-knob:focus-visible {
+  box-shadow: 0 0 0 2px #ffd39666;
+}
+.radio-mute[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 999px #00000052;
+}
+.radio-dial {
+  position: absolute;
+  inset: 12% 23% 65% 8%;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+/* Phones and narrow windows show only the screen inside the CRT bezel. */
+@media not all and (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+  :root {
+    transition: none;
+  }
+  .room-art,
+  .room-light,
+  .wall-photos,
+  .zoom-panel,
+  .curve,
+  :root[data-camera="room"] .compact-camera {
+    display: none !important;
   }
 }

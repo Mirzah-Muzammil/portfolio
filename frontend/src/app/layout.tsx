@@ -7,6 +7,7 @@ import "@/styles/desktop.css";
 import "@/styles/monitor.css";
 import "@/styles/windows.css";
 import "@/styles/arcade.css";
+import "@/styles/desk-extras.css";
 
 export const metadata: Metadata = {
   title: {
@@ -26,12 +27,18 @@ export default function RootLayout({
       lang="en"
       data-camera="room"
       data-intro="start"
+      data-eyes="closed"
       data-scene=""
       data-loading=""
     >
       <head>
-        <link rel="preload" as="image" href="/crt/room-5504.webp" />
-        <link rel="preload" as="image" href="/crt/room-light-5504.webp" />
+        <link
+          rel="preload"
+          as="image"
+          href="/crt/workstation.webp"
+          media="(min-width: 1000px) and (min-aspect-ratio: 6/5)"
+        />
+        <link rel="preload" as="image" href="/crt/workstation-bezel.webp" />
         <link
           rel="preload"
           as="font"
@@ -49,7 +56,7 @@ export default function RootLayout({
         <noscript>
           <style>
             {
-              ":root[data-loading] .monitor {visibility:visible} .room-art button {display:none}"
+              ":root[data-loading] .monitor {visibility:visible} :is(.room-art,.wall-photos) button {display:none} .eyelids {display:none}"
             }
           </style>
         </noscript>

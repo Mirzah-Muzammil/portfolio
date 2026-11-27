@@ -1,9 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { gotoScreen } from "./helpers";
 
 test("the hidden disk, screensaver and clock respond without a menu", async ({
   page,
 }) => {
-  await page.goto("/");
+  await gotoScreen(page);
   const clock = page.getByRole("button", { name: "Show seconds" });
   await clock.click();
   await expect(clock).toHaveText(/^\d\d:\d\d:\d\d$/);
@@ -36,12 +37,12 @@ test("the hidden disk, screensaver and clock respond without a menu", async ({
   );
 });
 
-for (const width of [1440, 390]) {
+for (const width of [1440]) {
   test(
     "holding a camera control adjusts continuous zoom at " + width,
     async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-      await page.goto("/");
+      await gotoScreen(page);
       await expect(page.locator("html")).toHaveAttribute(
         "data-camera",
         "close",

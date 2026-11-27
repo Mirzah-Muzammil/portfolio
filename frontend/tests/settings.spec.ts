@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { getTvSettings } from "../src/lib/api/tv-settings";
+import { gotoScreen } from "./helpers";
 
 test.use({ timezoneId: "Asia/Kolkata" });
 
@@ -9,7 +10,7 @@ for (const width of [1440, 390]) {
     async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.clock.setFixedTime(new Date("2026-11-27T11:23:00+05:30"));
-      await page.goto("/");
+      await gotoScreen(page);
       await page
         .getByRole("navigation", { name: "Desktop shortcuts" })
         .getByRole("link", { name: "Settings" })

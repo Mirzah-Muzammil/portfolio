@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useRouter } from "next/navigation";
+import { DeskRadio } from "./DeskRadio";
+import { LetterPad } from "./LetterPad";
+import { PhoneRoom } from "./PhoneRoom";
+import { onDoubleTap, SecretBook } from "./SecretBook";
 import { ZoomButton } from "./ZoomButton";
+
+export const ROOM_MEDIA = "(min-width: 1000px) and (min-aspect-ratio: 6/5)";
 
 type Destination = "room" | "close" | "portrait" | "group";
 type Camera = Destination | "manual";
@@ -15,6 +21,10 @@ export function MonitorControls() {
   const [view, setView] = useState<Camera>("room");
   const [sliderOpen, setSliderOpen] = useState(false);
   const [zoom, setZoom] = useState(0);
+  const [phoneRoom, setPhoneRoom] = useState(false);
+  const [note, setNote] = useState(false);
+  const closeNote = useCallback(() => setNote(false), []);
+  const [book, setBook] = useState<DOMRect | null>(null);
   const slider = useRef<HTMLInputElement>(null);
   const subject = useRef<Destination>("close");
   const intro = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -34,7 +44,9 @@ export function MonitorControls() {
     else delete root.dataset.intro;
     delete root.dataset.zoomTarget;
     setSliderOpen(false);
-    root.dataset.scene = "";
+    // Phones never animate the full room, so they skip the scene state entirely.
+    const phone = !matchMedia(ROOM_MEDIA).matches;
+    if (!phone) root.dataset.scene = "";
     root.dataset.camera = next;
     setView(next);
     if (next === "close") {
@@ -42,10 +54,15 @@ export function MonitorControls() {
         delete root.dataset.scene;
         delete root.dataset.intro;
       };
-      if (reduced) finish();
+      if (reduced || phone) finish();
       else arrival.current = setTimeout(finish, automatic ? 2400 : 950);
     }
   }, []);
+  function openPhoneRoom() {
+    if (!on) screenPower(true);
+    setPhoneRoom(true);
+    move("room");
+  }
   function openSlider() {
     const root = document.documentElement;
     if (view !== "manual") subject.current = view === "room" ? "close" : view;
@@ -78,12 +95,18 @@ export function MonitorControls() {
     // The server renders the wide view so the first painted frame is the desk.
     let mounted = true;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const art = [
-      "/crt/room-5504.webp",
-      "/crt/room-light-5504.webp",
-      "/portfolio/wall-portrait.webp",
-      "/portfolio/wall-group.webp",
-    ].map((src) => {
+    // Phones get the screen alone: the room is far too heavy to zoom on a phone.
+    const phone = !matchMedia(ROOM_MEDIA).matches;
+    const art = (
+      phone
+        ? ["/crt/workstation-bezel.webp"]
+        : [
+            "/crt/workstation.webp",
+            "/crt/workstation-bezel.webp",
+            "/portfolio/wall-portrait.webp",
+            "/portfolio/wall-group.webp",
+          ]
+    ).map((src) => {
       const image = new Image();
       image.src = src;
       return image.decode();
@@ -99,10 +122,25 @@ export function MonitorControls() {
       ...fonts.map((font) => document.fonts.load(font)),
     ]).then(() => {
       if (!mounted) return;
-      delete document.documentElement.dataset.loading;
-      if (document.documentElement.dataset.intro === "start") {
-        if (reduced) move("close", true);
-        else intro.current = setTimeout(() => move("close", true), 1200);
+      const root = document.documentElement;
+      delete root.dataset.loading;
+      if (root.dataset.intro === "start") {
+        // Waking up at the desk: the eyes open on the whole setup, and the
+        // camera only moves to the monitor when you choose to look at it.
+        // Phones have no room, so they wake straight onto the screen.
+        // A direct link to a page (say /work/) means they came to read it,
+        // so after waking up the camera settles on the monitor.
+        const deepLink = location.pathname !== "/";
+        if (phone || (deepLink && reduced)) move("close", true);
+        else move("room");
+        if (reduced) delete root.dataset.eyes;
+        else {
+          root.dataset.eyes = "opening";
+          intro.current = setTimeout(() => {
+            delete root.dataset.eyes;
+            if (deepLink && !phone) move("close");
+          }, 3400);
+        }
       }
     });
     return () => {
@@ -127,7 +165,10 @@ export function MonitorControls() {
         return;
       if (event.key === "Escape" && (view === "portrait" || view === "group"))
         move("room");
-      if (["+", "=", "-"].includes(event.key)) {
+      if (
+        ["+", "=", "-"].includes(event.key) &&
+        matchMedia(ROOM_MEDIA).matches
+      ) {
         event.preventDefault();
         move(event.key === "-" ? "room" : "close");
       }
@@ -138,24 +179,8 @@ export function MonitorControls() {
   return (
     <>
       <div className="room-art">
-        <button
-          type="button"
-          className="wall-photo portrait-print"
-          aria-label="View framed portrait"
-          aria-pressed={view === "portrait"}
-          disabled={view !== "room" && view !== "manual" && view !== "portrait"}
-          onClick={() => move(view === "portrait" ? "room" : "portrait")}
-        />
-        <button
-          type="button"
-          className="wall-photo group-print"
-          aria-label="View framed group photo"
-          aria-pressed={view === "group"}
-          disabled={view !== "room" && view !== "manual" && view !== "group"}
-          onClick={() => move(view === "group" ? "room" : "group")}
-        />
+        <DeskRadio disabled={view !== "room" && view !== "manual"} />
         <div className="disk-slot" data-disk={disk}>
-          <span className="drive-mouth" aria-hidden="true" />
           <button
             type="button"
             className="drive-button"
@@ -185,17 +210,56 @@ export function MonitorControls() {
         </div>
         <button
           type="button"
+          className="blue-book"
+          aria-label="Open the blue book"
+          data-out={!!book}
+          disabled={view !== "room" && view !== "manual"}
+          onClick={onDoubleTap(setBook)}
+        />
+        <button
+          type="button"
+          className="desk-paper"
+          aria-label="Write Mirzah a note"
+          disabled={view !== "room" && view !== "manual"}
+          onClick={() => setNote(true)}
+        />
+        <button
+          type="button"
           className="tv-target"
           aria-label="Move closer to the TV"
           disabled={view !== "room" && view !== "manual"}
           onClick={() => move("close")}
         />
       </div>
+      <div className="wall-photos">
+        <button
+          type="button"
+          className="wall-photo portrait-print"
+          aria-label="View framed portrait"
+          aria-pressed={view === "portrait"}
+          disabled={view !== "room" && view !== "manual" && view !== "portrait"}
+          onClick={() => move(view === "portrait" ? "room" : "portrait")}
+        />
+        <button
+          type="button"
+          className="wall-photo group-print"
+          aria-label="View framed group photo"
+          aria-pressed={view === "group"}
+          disabled={view !== "room" && view !== "manual" && view !== "group"}
+          onClick={() => move(view === "group" ? "room" : "group")}
+        />
+      </div>
       {(view === "room" || view === "close") && (
         <ZoomButton
           className="compact-camera"
-          onHold={openSlider}
-          onStep={() => move(view === "room" ? "close" : "room")}
+          onHold={() =>
+            matchMedia(ROOM_MEDIA).matches ? openSlider() : openPhoneRoom()
+          }
+          onStep={() =>
+            matchMedia(ROOM_MEDIA).matches
+              ? move(view === "room" ? "close" : "room")
+              : openPhoneRoom()
+          }
         >
           {view === "room" ? "Back to screen" : "View room"}
         </ZoomButton>
@@ -218,6 +282,24 @@ export function MonitorControls() {
           </ZoomButton>
         ))}
       </div>
+      {phoneRoom && (
+        <PhoneRoom
+          onBack={() => {
+            setPhoneRoom(false);
+            move("close");
+          }}
+          onLetter={() => {
+            setPhoneRoom(false);
+            move("close");
+            router.push("/letter/");
+          }}
+          onNote={() => setNote(true)}
+          bookOut={!!book}
+          onBook={setBook}
+        />
+      )}
+      {note && <LetterPad onClose={closeNote} />}
+      {book && <SecretBook from={book} onClose={() => setBook(null)} />}
       {sliderOpen && (
         <div
           className="zoom-panel"

@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { getVisitorLetter } from "../src/lib/api/visitor-letter";
+import { gotoScreen } from "./helpers";
 
-for (const width of [390, 1440]) {
+for (const width of [1440]) {
   test(
     "the ejected disk opens Mirzah’s monochrome letter at " + width,
     async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-      await page.goto("/");
+      await gotoScreen(page);
       await expect(page.locator("html")).toHaveAttribute(
         "data-camera",
         "close",
@@ -60,3 +61,19 @@ for (const width of [390, 1440]) {
     },
   );
 }
+
+test("the floppy drive in the phone camera view opens the letter", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-camera", "close");
+  await page.getByRole("button", { name: "View room", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Read the letter on the floppy disk" })
+    .click();
+  await expect(page).toHaveURL(/\/letter\/$/);
+  await expect(page.locator(".visitor-letter h1")).toHaveText(
+    getVisitorLetter().greeting,
+  );
+});
