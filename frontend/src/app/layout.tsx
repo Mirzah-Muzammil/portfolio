@@ -55,11 +55,7 @@ export default function RootLayout({
         </noscript>
       </head>
       <body>
-        <MonitorFrame
-          projectPaths={portfolio.projects.map(
-            (project) => "/work/" + project.slug + "/",
-          )}
-        >
+        <MonitorFrame>
           <DesktopIcons cv={portfolio.cv} />
           {children}
           <Taskbar

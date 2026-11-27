@@ -2,15 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useRouter } from "next/navigation";
 import { ZoomButton } from "./ZoomButton";
 
 type Destination = "room" | "close" | "portrait" | "group";
 type Camera = Destination | "manual";
 
-export function MonitorControls({ projectPaths }: { projectPaths: string[] }) {
-  const router = useRouter();
-  const diskIndex = useRef(0);
+export function MonitorControls() {
+  const [disk, setDisk] = useState<"idle" | "out" | "in">("idle");
   const [on, setOn] = useState(true);
   const [view, setView] = useState<Camera>("room");
   const [sliderOpen, setSliderOpen] = useState(false);
@@ -142,32 +140,37 @@ export function MonitorControls({ projectPaths }: { projectPaths: string[] }) {
           type="button"
           className="wall-photo portrait-print"
           aria-label="View framed portrait"
-          disabled={view !== "room" && view !== "manual"}
-          onClick={() => move("portrait")}
+          aria-pressed={view === "portrait"}
+          disabled={view !== "room" && view !== "manual" && view !== "portrait"}
+          onClick={() => move(view === "portrait" ? "room" : "portrait")}
         />
         <button
           type="button"
           className="wall-photo group-print"
           aria-label="View framed group photo"
-          disabled={view !== "room" && view !== "manual"}
-          onClick={() => move("group")}
+          aria-pressed={view === "group"}
+          disabled={view !== "room" && view !== "manual" && view !== "group"}
+          onClick={() => move(view === "group" ? "room" : "group")}
         />
-        {projectPaths.length > 0 && (
-          <button
-            type="button"
-            className="disk-slot"
-            aria-label="Read project disk"
-            disabled={view !== "room" && view !== "manual"}
-            onClick={() => {
-              const project =
-                projectPaths[diskIndex.current % projectPaths.length];
-              diskIndex.current += 1;
-              if (!on) screenPower(true);
-              move("close");
-              router.push(project);
-            }}
-          />
-        )}
+        <button
+          type="button"
+          className="disk-slot"
+          data-disk={disk}
+          aria-label={
+            disk === "out" ? "Insert floppy disk" : "Eject floppy disk"
+          }
+          aria-pressed={disk === "out"}
+          disabled={view !== "room" && view !== "manual"}
+          onClick={() =>
+            setDisk((position) => (position === "out" ? "in" : "out"))
+          }
+        >
+          <span className="drive-mouth" aria-hidden="true" />
+          <span className="disk-travel" aria-hidden="true">
+            <span className="floppy" />
+          </span>
+          <i key={disk} className="drive-light" aria-hidden="true" />
+        </button>
         <button
           type="button"
           className="tv-target"
@@ -176,17 +179,15 @@ export function MonitorControls({ projectPaths }: { projectPaths: string[] }) {
           onClick={() => move("close")}
         />
       </div>
-      <ZoomButton
-        className="compact-camera"
-        onHold={openSlider}
-        onStep={() => move(view === "room" ? "close" : "room")}
-      >
-        {view === "room"
-          ? "Back to screen"
-          : view === "close"
-            ? "View room"
-            : "Back to room"}
-      </ZoomButton>
+      {(view === "room" || view === "close") && (
+        <ZoomButton
+          className="compact-camera"
+          onHold={openSlider}
+          onStep={() => move(view === "room" ? "close" : "room")}
+        >
+          {view === "room" ? "Back to screen" : "View room"}
+        </ZoomButton>
+      )}
       <div className="camera" role="group" aria-label="Camera">
         {[
           { label: "Zoom in", id: "zoom-in", room: false },

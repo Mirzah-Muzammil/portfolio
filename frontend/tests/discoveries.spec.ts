@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import { getPortfolio } from "../src/lib/api/portfolio";
 
 test("the hidden disk, screensaver and clock respond without a menu", async ({
   page,
@@ -18,12 +17,20 @@ test("the hidden disk, screensaver and clock respond without a menu", async ({
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
   await page.getByRole("button", { name: "Zoom out" }).click();
-  await page.getByRole("button", { name: "Read project disk" }).click();
-  const projects = getPortfolio().projects;
-  await expect(page.locator(".detail-window h1")).toHaveText(projects[0].title);
-  await page.getByRole("button", { name: "Zoom out" }).click();
-  await page.getByRole("button", { name: "Read project disk" }).click();
-  await expect(page.locator(".detail-window h1")).toHaveText(projects[1].title);
+  const slot = page.locator(".disk-slot");
+  await page.getByRole("button", { name: "Eject floppy disk" }).click();
+  await expect(slot).toHaveAttribute("data-disk", "out");
+  const flap = slot.locator(".disk-travel");
+  await expect
+    .poll(async () => (await flap.boundingBox())!.height)
+    .toBeGreaterThan(15);
+  await expect(page.locator("html")).toHaveAttribute("data-camera", "room");
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole("button", { name: "Insert floppy disk" }).click();
+  await expect
+    .poll(async () => (await flap.boundingBox())!.height)
+    .toBeLessThan(1);
+  await expect(slot).toHaveAttribute("aria-pressed", "false");
 });
 
 for (const width of [1440, 390]) {
@@ -54,7 +61,7 @@ for (const width of [1440, 390]) {
       const near = (await page.locator(".room-art").boundingBox())!.width;
       expect(near).toBeGreaterThan(far);
       await slider.press("Home");
-    for (let step = 0; step < 4; step++) await slider.press("PageUp");
+      for (let step = 0; step < 4; step++) await slider.press("PageUp");
       await expect(page.locator(".room-art")).toHaveCount(1);
       expect(
         (await page.locator(".room-art").boundingBox())!.width,
@@ -65,12 +72,15 @@ for (const width of [1440, 390]) {
         "data-camera",
         "manual",
       );
-      await page
-        .getByRole("button", {
-          name: width === 390 ? "Back to room" : "Zoom out",
-          exact: true,
-        })
-        .click();
+      await expect(
+        page.getByRole("button", { name: "Back to room" }),
+      ).toHaveCount(0);
+      if (width === 390) {
+        await page
+          .getByRole("button", { name: "Move closer to the TV" })
+          .click();
+        await page.getByRole("button", { name: "View room" }).click();
+      } else await page.getByRole("button", { name: "Zoom out" }).click();
       await expect(page.locator("html")).toHaveAttribute("data-camera", "room");
     },
   );

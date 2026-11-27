@@ -655,23 +655,8 @@
     white-space: nowrap;
   }
 }
-:root:is(
-    [data-camera="group"],
-    [data-camera="portrait"],
-    [data-camera="manual"]
-  )
-  .compact-camera {
-  position: absolute;
-  z-index: 9;
-  display: block;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  border: 1px solid var(--rule);
-  background: #191814;
-  color: var(--ink);
-  padding: 10px 16px;
-  font: 500 12px/1.2 var(--body);
+.room-art .wall-photo[aria-pressed="true"] {
+  cursor: zoom-out;
 }
 .wall-photo::before {
   transition: filter 0.95s ease;
@@ -791,11 +776,103 @@
 }
 .disk-slot {
   position: absolute;
-  left: 74%;
-  top: 59.3%;
-  width: 11.5%;
-  height: 7.1%;
+  left: 78.12%;
+  top: 60.6%;
+  width: 6.9%;
+  height: 5%;
 }
 .room-art .disk-slot:enabled {
   cursor: pointer;
+}
+.drive-mouth,
+.disk-travel,
+.drive-light {
+  position: absolute;
+  pointer-events: none;
+}
+.drive-mouth {
+  top: 44%;
+  left: 15%;
+  width: 68%;
+  height: 6%;
+  border-radius: 3px;
+  background: #0e0d0c;
+  box-shadow:
+    inset 0 2px 2px #000,
+    0 2px 1px #a798722e;
+}
+.disk-travel {
+  top: 47%;
+  left: 16%;
+  width: 66%;
+  height: 72%;
+  transform-origin: 50% 0;
+  transform: scaleY(0) skewX(-16deg);
+  transition: transform 0.43s cubic-bezier(0.45, 0.05, 0.77, 0.38);
+}
+.disk-slot[data-disk="out"] .disk-travel {
+  transform: scaleY(1) skewX(-16deg);
+  transition: transform 0.52s cubic-bezier(0.12, 0.88, 0.22, 1.05);
+  filter: drop-shadow(-4px 5px 3px #21140d73);
+}
+.floppy {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(3% 0, 96% 0, 100% 92%, 97% 100%, 0 100%, 0 90%);
+  background: linear-gradient(
+    176deg,
+    #171613 0%,
+    #514b40 24%,
+    #34322d 70%,
+    #524b3f 93%,
+    #191815 95%
+  );
+}
+.floppy:before {
+  content: "";
+  position: absolute;
+  top: 37%;
+  left: 13%;
+  right: 14%;
+  bottom: 12%;
+  background: linear-gradient(
+    176deg,
+    #ad9c7c 0 21%,
+    #995e40 22% 29%,
+    #c9b89b 30% 65%,
+    #a8977f 66% 68%,
+    #c6b496 69%
+  );
+  box-shadow: 0 1px 2px #0d0d0c;
+  transform: skewX(2deg);
+}
+.floppy:after {
+  content: "";
+  position: absolute;
+  right: 5%;
+  bottom: 13%;
+  width: 4%;
+  height: 7%;
+  background: #171611;
+}
+.drive-light {
+  top: 35%;
+  right: 9%;
+  width: 2.1%;
+  height: 2.8%;
+  border-radius: 30%;
+  background: #51452e;
+}
+.disk-slot:not([data-disk="idle"]) .drive-light {
+  animation: drive-activity 0.65s ease-out;
+}
+@keyframes drive-activity {
+  0%,
+  50% {
+    background: #ffc379;
+    box-shadow: 0 0 8px #ffb561;
+  }
+  100% {
+    background: #51452e;
+  }
 }

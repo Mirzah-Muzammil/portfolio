@@ -37,7 +37,10 @@ for (const size of [
         })
         .toBe(true);
       await expect(page.getByRole("dialog")).toHaveCount(0);
-      await page.getByRole("button", { name: "Back to room" }).click();
+      await expect(
+        page.getByRole("button", { name: "Back to room" }),
+      ).toHaveCount(0);
+      await frame.click();
       await expect
         .poll(async () =>
           Math.abs((await frame.boundingBox())!.width - before.width),
