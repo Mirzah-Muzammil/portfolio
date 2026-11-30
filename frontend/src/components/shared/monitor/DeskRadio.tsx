@@ -201,11 +201,15 @@ export function DeskRadio({ disabled }: { disabled: boolean }) {
         onClick={switchOn}
       >
         <span className="radio-dial" aria-hidden="true">
-          {radio.on && (
+          {radio.on ? (
             <span className="radio-station">
               <span className="radio-scroll" data-long={text.length > 18}>
                 {text}
               </span>
+            </span>
+          ) : (
+            <span className="radio-station radio-invitation">
+              Click me to<br />turn me on
             </span>
           )}
         </span>
